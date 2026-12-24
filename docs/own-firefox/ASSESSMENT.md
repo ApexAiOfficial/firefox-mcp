@@ -94,7 +94,7 @@ Every row was read on the date shown in its source column.
 | CC-17 | The user can drag own tabs into the group to share them | A1, 2026-12-24 | Full | No | Version 1, with a confirmation in the add-on |
 | CC-18 | Uses the sign-ins the browser already has | A6, 2026-12-24 | Full. The add-on runs in the user's own Firefox | Only when attached to that Firefox, which Mozilla advises against | Version 1 |
 | CC-19 | Keeps working while the user is in another tab, and notifies | A1, 2026-12-24 | Full | Runs beside the user | Version 1. It notifies when it needs a decision |
-| CC-20 | Closes the group on `/clear`, and on exit closes it only if it holds empty tabs | A6, 2026-12-24 | Partly. The add-on sees that a connection ended, not why | Closes the Firefox it started | Version 1 never closes pages at the end of a session. It ends access and leaves the tabs to the user |
+| CC-20 | Closes the group on `/clear`, and on exit closes it only if it holds empty tabs. A running background agent, or a tab picked in VS Code, keeps the pages open | A6, 2026-12-24 | Partly. The add-on sees that a connection ended, not why | Closes the Firefox it started | Version 1 never closes pages at the end of a session. It ends access and leaves the tabs to the user |
 | CC-21 | Chooses between several connected browsers | A6, A7, 2026-12-24 | Partly | One at a time | Later. Version 1 serves one Firefox at a time and says so |
 | CC-22 | Sessions are saved to the account and move between devices | A1, 2026-12-24 | No, without a server | No | No. It conflicts with staying local |
 
@@ -119,7 +119,7 @@ Every row was read on the date shown in its source column.
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-30 | Runs saved skills and shortcuts | A1, 2026-12-24 | Full, but Claude Code has its own skills | No | Later |
+| CC-30 | Runs saved skills. Its older shortcuts work only in the classic side panel on Team and Enterprise plans, and no longer run on Pro and Max | A1, 2026-12-24 | Full, but Claude Code has its own skills | No | Later |
 | CC-31 | Learns a workflow by recording the user, in the classic side panel only | A1, 2026-12-24 | Partly | No | Later, after shortcuts |
 | CC-32 | Runs scheduled tasks while the computer and the app are open | A1, 2026-12-24 | Partly. An add-on has timers, but the AI client must do the work | No | Later, started by the AI client |
 
@@ -165,7 +165,7 @@ Every row was read on the date shown in its source column.
 | CC-53 | Classifiers screen page content and actions for prompt injection. Anthropic reports an attack success rate below 0.08% in its own testing | A3, 2026-12-24 | No, without a trained model | No | No equivalent. We limit what a misled model can do. We publish no success rate until we have measured one |
 | CC-54 | Blocks categories of sites, such as adult and pirated content | A3, A4, 2026-12-24 | Partly, with a list someone maintains | No | No category list. Every site is closed until the user allows it |
 | CC-55 | Chat and page data go to Anthropic. The extension also uses a bridge server and telemetry services. Not available with zero data retention | A5, A6, 2026-12-24 | An add-on can connect to a local program without any server | Local, with no telemetry stated in its documentation | Version 1: local only. What the AI client sends to its provider is outside our control |
-| CC-56 | Needs any open JavaScript dialog closed by hand before it can continue | A6, 2026-12-24 | Full in our test (P-11) | Yes, it can accept or dismiss dialogs | Version 1 reports the state and never answers a dialog |
+| CC-56 | Needs any open JavaScript dialog closed by hand before it can continue | A6, 2026-12-24 | Full in our tests (P-11, P-25) | Yes, it can accept or dismiss dialogs | Version 1 reports that a dialog is probably open, and never answers one |
 
 ### Requirements and administration
 
@@ -193,6 +193,9 @@ Every row was read on the date shown in its source column.
 | P-04 | Inserted text with `document.execCommand("insertText")` in a text field, a text area, an editable element, Quill 2, Lexical and ProseMirror. Then tried an artificial paste in the three editors | Inserting **works** everywhere. In the plain text field, the page received an `input` event marked as trusted; we did not record that flag for the others. The artificial paste **does not work** in any of the three editors |
 | P-05 | Sent an artificial Enter to a plain form field and to the three editors. Moved an artificial pointer over an element with a `:hover` style. Clicked a `target="_blank"` link | Enter starts a new paragraph in all three editors but **does not submit** a plain form. Clicking the submit button does. The `:hover` style **does not change**. The link **opens nothing** |
 | P-06 | Put a small file in a plain file field from the add-on. Read a page with a filled password field. Submitted that form with GET. Read a closed shadow root | The file arrived. The password was **not** in the page's visible text but **was in the address** after the form was sent, so addresses need cleaning too. The closed shadow root could be read |
+| P-22 | Sent several lines to a tab in the background, all in one script call: text, new paragraph, text. Then sent text with a line break inside. Then selected everything and inserted a replacement. Then called `requestSubmit()` on a plain form | In one call, Quill **lost the text**; Lexical, ProseMirror and a plain editable element kept it. ProseMirror **dropped the line break**; the others and a text area kept it. Replacing everything **worked** in all three editors. The form was submitted |
+| P-23 | Sent three lines as separate script calls, 0, 30 and 150 ms apart | **All text arrived** in Quill, Lexical and ProseMirror each time. Quill and ProseMirror got **extra blank paragraphs**. Our test moved the text cursor to the end before each step, which may be the cause. We did not prove it |
+| P-24 | In a tab that had never been in front: asked which element is at a given point, scrolled, watched the page for changes, and ran ten timers of 10 ms each. Then changed a field on a page with an "unsaved changes" warning and went to another address | Finding elements, scrolling and watching for changes **work**. Timers are **slowed down** to about one per second. The navigation went ahead **without the warning**, so unsaved text can be lost. Nobody had touched the page with real input, and Firefox may behave differently after that |
 
 ### Sites, frames and dialogs
 
@@ -204,6 +207,8 @@ Every row was read on the date shown in its source column.
 | P-10 | Addressed a script to one exact document by its ID. Loaded another page in the same tab and tried the old ID again. Went back | The first call ran. After the navigation the old ID was **refused** as invalid. After going back to the same page it worked again |
 | P-11 | Opened a `confirm()` dialog in the page and checked that it was open. Then read that tab, read another tab and closed the tab | All three **worked** while the dialog was open. Closing a tab this way throws the question away |
 | P-12 | Put two tabs in a group with a name and a colour. Opened an add-on window from the background | Both **work** without a click by the user |
+| P-25 | Clicked a button that opens a `confirm()` dialog directly, and timed the call. Read the page while the dialog was open. Then closed the dialog | The click call **did not return** until the dialog was closed. Reading the page worked meanwhile. So an add-on can suspect an open dialog, but not see it |
+| P-26 | Moved a tab into a group and out again. Clicked, with real input, a link that opens a new tab and a button that calls `window.open()`, both leading to a site without permission | Firefox reported each change of group. For each new tab it named the tab that opened it, and the address |
 
 ### Screenshots
 
@@ -231,7 +236,7 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 | ID | What we did | Result |
 | - | - | - |
 | P-20 | Left the background script idle with no helper connected | It **stopped and lost its memory**. Data in `storage.session` was kept. A timer started it again as a new script |
-| P-21 | Left it idle with a helper connected that said nothing: 6 seconds with the short limit, 37 seconds with Firefox's normal limit | It **kept running**. MDN says a message port cannot be relied on to prevent this (F2), so the design must still survive a restart |
+| P-21 | Left it idle with a helper connected that said nothing: 6 seconds with the short limit, 37 seconds with Firefox's normal limit | It **kept running**. MDN's page says both that open message ports keep the script loaded and that they cannot prevent a stop (F2), so the design must still survive a restart |
 
 ## 5. What this means for the design
 
@@ -246,10 +251,13 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 9. Keep the state that must survive outside the background script's memory. (P-20, P-21)
 10. Keep every message to the add-on below 1 MB. (P-17)
 11. Tell Firefox, through its data consent, that page content leaves the add-on. Mozilla counts data given to a local program as transmitted, even though it stays on the computer. (F5, F6)
+12. Type several lines step by step, read the field back, and report any difference. (P-22, P-23)
+13. Expect a click to stay unanswered while a dialog is open. Report it as unknown, with the likely reason. (P-25)
+14. In background tabs, wait for changes in the page, not for timers. (P-24)
 
 ## 6. What we could not settle
 
-- How many real sites ignore input that is not from the user. The comparison planned in [DEFINITION.md](DEFINITION.md) will measure it.
+- How many real sites ignore input that is not from the user. [Measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored) in the definition says how it will be measured.
 - Whether Google Docs, which draws its own text, accepts inserted text.
 - Whether Mozilla will sign this add-on. Mozilla's policies allow native messaging and all-sites access under conditions (F5), but only a submission settles it. No submission has been made.
 - How Snap and Flatpak builds of Firefox start the helper.
