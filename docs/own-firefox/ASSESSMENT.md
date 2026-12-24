@@ -237,6 +237,7 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 | - | - | - |
 | P-20 | Left the background script idle with no helper connected | It **stopped and lost its memory**. Data in `storage.session` was kept. A timer started it again as a new script |
 | P-21 | Left it idle with a helper connected that said nothing: 6 seconds with the short limit, 37 seconds with Firefox's normal limit | It **kept running**. MDN's page says both that open message ports keep the script loaded and that they cannot prevent a stop (F2), so the design must still survive a restart |
+| P-27 | Saved a value in `storage.session` and one in `storage.local`. Then let the add-on restart itself with `runtime.reload()` | The value in `storage.session` was **gone**, the one in `storage.local` was **kept**. MDN does not mention this case |
 
 ## 5. What this means for the design
 
