@@ -1,5 +1,39 @@
 # Firefox MCP
 
+> **This is ApexAi's fork of [mozilla/firefox-mcp](https://github.com/mozilla/firefox-mcp).** It is independent: not a Mozilla or Anthropic product, and not endorsed by either. Everything below the section "What we are building" is Mozilla's own documentation.
+
+## What we are building
+
+**The goal: a Firefox add-on for Claude Code that is at least as good as Claude in Chrome, and better where Firefox allows it.**
+
+Claude in Chrome lets Claude work in the browser you already use, with your own tabs and sign-ins. There are a few small projects like it for Firefox, but we have not found one that matches it. Mozilla's server is a strong automation and developer tool, but it starts a separate Firefox or needs remote control, and its own documentation says never to run it against your regular profile. We want to close that gap for people who choose Firefox for privacy.
+
+> **Status: planned. The add-on is not built yet.** Today this fork works the same as Mozilla's version.
+
+### What the add-on will do
+
+- **Work in your everyday Firefox**, in its own marked group of tabs, with the accounts you are already signed in to.
+- **Browse for you:** read pages, open and switch tabs, click, type, fill in forms, scroll and take screenshots, all from Claude Code. Other MCP clients should work too.
+- **Ask first, site by site:** allow once, for this session, always, or never. The add-on enforces this itself, so neither the page nor the AI model can answer for you.
+- **Ask again before big steps** such as buying, sending, publishing or deleting.
+- **Show and stop:** a visible mark on the tabs in use, and one button that stops everything.
+- **Protect private fields:** passwords, card numbers and one-time codes are left out of what the AI model sees.
+- **Stay local:** no ApexAi server in between and no telemetry. Page content the agent reads still goes to the AI provider you use.
+
+### Roadmap
+
+1. Test the hard parts in current Firefox: clicks and typing in rich editors, embedded frames, background screenshots.
+2. Build the first version: the add-on, a local helper that connects it to Claude Code, site permissions and the stop button. Linux first.
+3. Get it signed by Mozilla, so it installs in regular Firefox.
+4. Catch up with the rest of Claude in Chrome: file uploads, console and network tools, session recordings, saved shortcuts and scheduled tasks. Then macOS and Windows.
+5. Compare both tools on the same tasks and publish the results, including where ours is worse.
+
+**The known hard part:** Firefox gives add-ons no way to make clicks that count as real user input, so some sites may ignore them. We plan an optional mode for those sites that uses Firefox's own remote control. It will be off by default.
+
+The new code goes in its own folders, so Mozilla's updates can still be merged. It has the same license as Mozilla's code: MIT or Apache 2.0.
+
+---
+
 [![npm version](https://badge.fury.io/js/@mozilla%2Ffirefox-mcp.svg)](https://www.npmjs.com/package/@mozilla/firefox-mcp)
 [![CI](https://github.com/mozilla/firefox-mcp/workflows/CI/badge.svg)](https://github.com/mozilla/firefox-mcp/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/mozilla/firefox-mcp/branch/main/graph/badge.svg)](https://codecov.io/gh/mozilla/firefox-mcp)
