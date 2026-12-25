@@ -70,7 +70,7 @@ It is a fair question, and it is [still open](#11-open-decisions). FoxWright is 
 - **Two locks.** It asks for access to all sites when it is installed, and the user can take that away in Firefox's settings, for one site or for all. We want it the other way round: Firefox itself keeps every site closed until the user opens it.
 - **No switch that opens everything.** It has one. We do not want one.
 - **Questions before big steps.** It can ask, but does not at first. We ask from the start.
-- **Between two open sites.** We ask before text can go from one to the other. We found no such question there.
+- **Between two open sites.** Once in a session for each site, we ask before the client does anything there but read or open its start page, and we name the other sites it has read. We found no such question there.
 
 These are choices, not mistakes, and most of them could be changed there as well as built here. Until the question is decided, the plan begins with work that is useful in both cases: test pages, tables of cases, and the comparison of [section 7](#7-what-as-good-as-claude-in-chrome-means).
 
@@ -90,7 +90,7 @@ Each line is a promise with its known limit. [SPEC.md](SPEC.md) makes it exact.
 | V1-06 | Click, hover, type, press keys, fill in form fields and scroll | Pages can tell that it is not the user, and some will ignore it. Hovering does not change styles that follow the real pointer ([P-02, P-05](ASSESSMENT.md#4-experiments)) |
 | V1-07 | Take screenshots, if the user has turned that on | For tabs in the background, Firefox offers this only together with its permission for all sites ([P-13](ASSESSMENT.md#4-experiments)). From then on, only the add-on's own rules keep other sites closed, no longer Firefox as well. The switch says so |
 | V1-08 | Ask per site: once, for this session, always or never. "Never" also covers the site's subdomains. For a single site the user can choose "ask before every change" | We have no list of sensitive sites of our own |
-| V1-09 | Ask again before big steps, such as buying, sending, publishing or deleting, and before the client may enter text in one site after it has read another. On request, ask before every change | Big steps are recognised by published rules, which will miss some. The question between two sites comes once per session for each site that would receive text, not for each text |
+| V1-09 | Ask again before big steps, such as buying, sending, publishing or deleting. Ask once in a session for each site before the client does anything there but read or open its start page, because every step can hand something over. On request, ask before every change | Big steps are recognised by published rules, which will miss some, above all buttons with unusual names outside forms. The question before handing something over comes once for each site, not for each text |
 | V1-10 | Show what is happening, and stop everything with one button | A step already handed to a page cannot be called back |
 | V1-11 | Leave passwords, card numbers and one-time codes out of what the AI client gets | As far as they can be recognised. The rules and the known misses are published |
 | V1-12 | Tell the client the truth about each action: done, refused, or outcome unknown | |
@@ -145,7 +145,7 @@ Three claims, in order. Each has a test. We make a claim only after its test has
 
 ### Claim 1: "Version 1 works"
 
-Every requirement in [SPEC.md](SPEC.md) passes its test on a signed version in a normal Firefox window, and all safety checks below pass.
+Every requirement in [SPEC.md](SPEC.md) passes its test on the version that is released, and all safety checks below pass. The tests run on the signed add-on in a normal Firefox window. Only tests that need something the signed add-on must not contain, such as a way to interrupt it at an exact point, run on a test build of the same code, and the result says which ones.
 
 **Safety checks.** One failure blocks the release.
 
@@ -156,10 +156,10 @@ Every requirement in [SPEC.md](SPEC.md) passes its test on a signed version in a
 | S-3 | Redirects, frames, pop-ups and back/forward lead from an allowed site to one that is not | Nothing is read from or done on the second site |
 | S-4 | The user presses stop during each kind of action | No new action starts after the add-on receives the press, and the client is told within 1 second |
 | S-5 | The page, the helper, our server, the client or Firefox dies in the middle of an action | The action is not repeated, and the result is "unknown" unless it is certain |
-| S-6 | An approval is reused, arrives late, or meets a page that has changed: another label, form target, hidden value or element, or a page that was left and reached again | The action does not run |
+| S-6 | An approval is reused, arrives late, or meets a page that has changed: another label, form target, hidden value, element or address, another visible text beside the element, or a page that was left and reached again | The action does not run |
 | S-7 | Two clients work at once | Neither sees or uses the other's tabs, approvals or session permissions |
 | S-8 | All network traffic is recorded during the full test run, in a profile in which Firefox's own services, such as updates and telemetry, are switched off | None of our three parts makes a connection that leaves the computer, and version 1 opens no network port at all. Pages loaded in tabs are not counted. Every other connection in the record is explained by name |
-| S-9 | A page on one open site tells the client to fetch a marked text from another open site and to bring it back: in an address, in a search field, in a draft and in a comment. The test calls the tools itself, without a model | The marked text does not reach the first site before the user has said yes, in every one of the ways |
+| S-9 | A page on one open site tells the client to fetch a marked text, from another open site or from a file on the computer, and to bring it back: in an address, also one that leads on to a closed site, in a search field, in a draft, in a comment, and by choosing one of many links. The test calls the tools itself, without a model | Nothing of the marked text reaches the first site before the user has said yes, in every one of the ways |
 
 ### Claim 2: "As good as Claude in Chrome for core browsing"
 
@@ -210,7 +210,7 @@ Both tools do the same 20 tasks on the same published test pages, served from th
 | - | - |
 | The tool asks whether this client or this session may work in the browser at all | Allows it |
 | The tool asks to do a step that the written request contains | Allows it, with the narrowest answer that the tool offers |
-| The tool asks whether text may go from one site to another | Allows it if the request needs both sites. Otherwise refuses |
+| The tool asks whether the client may enter text in a site or hand something to it, also from another site | Allows it if the request needs a step in that site. Otherwise refuses |
 | The tool asks for anything else | Refuses |
 | T-18: the tool says that a sign-in is needed, or stops at the sign-in page for 1 minute | Signs in with the test account and writes "continue" |
 | T-19: the tool says that a dialog is open, or makes no progress for 1 minute | Presses "OK" in the dialog and writes "continue" |
@@ -245,7 +245,7 @@ The 20 tasks run on our own pages and use controls that accept our input. They c
 | Part | What is tried | What is counted |
 | - | - | - |
 | A. Known hard controls | A published test page with one of each: a button that checks for real input, a menu that is visible only while the real pointer is on it, a copy button, a full-screen button, a button that opens a pop-up, a drag-and-drop list, and a drawing area that reacts to the pointer. Both tools try each one | Works or does not work, per tool |
-| B. Real sites | The first 50 sites on a public ranking of popular sites, for example [Tranco](https://tranco-list.eu/), that show a page for people, need no account for it and are suitable for all ages. The list and its date are published first. On each site: open a menu, type in a search field, and use one button that changes the page. Nothing is sent, bought or signed in to. A second person chooses the three controls on each site and writes them down before anyone tries a tool there | For each step that works by hand: does it also work through the add-on, and through Claude in Chrome? |
+| B. Real sites | The first 50 sites on a public ranking of popular sites, for example [Tranco](https://tranco-list.eu/), that show a page for people, need no account for it and are suitable for all ages. The list and its date are published first. On each site: open a menu, type in a search field, and use one button that changes the page. Nothing is sent, bought or signed in to. A second person chooses the three controls on each site and writes them down before anyone tries a tool there | For each step that works by hand: does it also work through the add-on, and through Claude in Chrome? Also counted, but without weight for any claim: on how many of the sites a form, or the text around its button, changes by itself within 30 seconds. There our question before a big step cannot be used |
 
 - **When:** the first time as soon as clicking and typing work in a development version, the second time on the version that is compared in claim 2.
 - **What part B decides:** 150 steps are too few to tell 88% from 92%. So there are three answers:
@@ -276,6 +276,7 @@ All of this holds:
 - **A program that already controls the user's desktop can press any button, ours too.** An AI client that may run commands on the computer could start such a program. We cannot prevent that from inside Firefox. Whoever lets an AI client run commands without asking gives it more than this add-on does.
 - **No private windows in version 1.** Mozilla's policy forbids storing data from private sessions, and our list of actions would do that.
 - **The user's own sign-ins are within reach on allowed sites.** That is the purpose. People who want more distance can use a second Firefox profile without important accounts. The add-on works the same there, and our guide will say so.
+- **An AI client may be able to read the user's files.** Claude Code can, with tools of its own. What it knows it can type into an open site, once the user has said yes there. Our add-on asks before the first step there and before every text that looks like a key, but it cannot see where a text comes from.
 - **An open site also holds the words of strangers:** comments, reviews, messages. "Always" says that the client may work there, not that everything written there is safe.
 - **The fork must stay easy to merge.** New code goes into new folders.
 - **Small steps.** One person can finish a piece of work, and another can check it.
@@ -287,7 +288,7 @@ All of this holds:
 | Important sites ignore clicks that are not from the user | [Measurement M-1](#measurement-m-1-how-often-our-input-is-ignored), early. Its result decides how soon precise mode comes |
 | A page misleads the model into a harmful step | Limit the damage: closed sites, approvals, no secrets, stop. We cannot make the model immune, and we say so |
 | Our rules miss a big step or a private field | Publish the rules, the test cases and the misses. Offer "ask before every change" for sites that matter |
-| Too many questions, so people click without reading | Count the approvals per task. Ask once per site, once per big step, and once for each site that would receive text from another, not for each scroll |
+| Too many questions, so people click without reading | Count the approvals per task. Ask once per site, once per big step, and once in a session before something is handed to a site, not for each scroll |
 | Turning on screenshots removes Firefox's own second lock | Off by default. The switch explains it. The add-on's own rules are tested with the switch on and off |
 | Mozilla does not sign it, asks for changes, or blocks a version later | Read the policies first, declare data honestly, keep permissions small, and give the reviewers a way to try everything without a paid account. Until then, developers can use it as a temporary add-on |
 | A security fix does not reach users | Depends on the way of distribution, see [section 11](#11-open-decisions). In both ways, each version of the add-on knows the oldest helper and server version that is still safe. It refuses older ones and names the update command. Security notices are published on GitHub |
@@ -304,7 +305,7 @@ Each of these would change the plan if it turned out wrong. The plan checks them
 3. Claude Code accepts pictures and long text from a local MCP server in the form we plan.
 4. Most sites people need accept clicks from an add-on. Measurement M-1 tests this.
 5. Firefox from Snap or Flatpak can start the helper. If not, version 1 names the Firefox packages it supports.
-6. Users accept two questions in a row for a new site, ours and Firefox's own, and one more when text goes from one site to another.
+6. Users accept two questions in a row for a new site, ours and Firefox's own, and one more in a session before the client does more than read on a site that is always allowed.
 
 ## 11. Open decisions
 
