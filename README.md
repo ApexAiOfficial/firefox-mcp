@@ -6,9 +6,9 @@
 
 **The goal: a Firefox add-on for Claude Code that is at least as good as Claude in Chrome, and better where Firefox allows it.**
 
-Claude in Chrome lets Claude work in the browser you already use, with your own tabs and sign-ins. There are a few small projects like it for Firefox, but we have not found one that matches it. Mozilla's server is a strong automation and developer tool, but it starts a separate Firefox or needs remote control, and its own documentation says never to run it against your regular profile. We want to close that gap for people who choose Firefox for privacy.
+Claude in Chrome lets Claude work in the browser you already use, with your own tabs and sign-ins. Dozens of independent add-ons for Firefox have a similar aim, and at least one already does much of what we plan. From reading about them we have not found one that matches Claude in Chrome in full ([comparison](docs/own-firefox/ASSESSMENT.md#7-others-with-the-same-aim)). Mozilla's server is a strong automation and developer tool, but it starts a separate Firefox or needs remote control, and its own documentation says never to run it against your regular profile. We want to close that gap for people who choose Firefox for privacy.
 
-> **Status: planned. The add-on is not built yet.** Today this fork works the same as Mozilla's version.
+> **Status: planned. The add-on is not built yet.** Today this fork works the same as Mozilla's version. The full plan, with the evidence, the design and the first tasks for contributors, is in [docs/own-firefox](docs/own-firefox/README.md). How to help is in [its contribution page](docs/own-firefox/CONTRIBUTING.md).
 
 ### What the add-on will do
 
@@ -22,13 +22,13 @@ Claude in Chrome lets Claude work in the browser you already use, with your own 
 
 ### Roadmap
 
-1. Test the hard parts in current Firefox: clicks and typing in rich editors, embedded frames, background screenshots.
+1. Test the hard parts in current Firefox: clicks and typing in rich editors, embedded frames, background screenshots. First round done, [with these results](docs/own-firefox/ASSESSMENT.md#4-experiments).
 2. Build the first version: the add-on, a local helper that connects it to Claude Code, site permissions and the stop button. Linux first.
 3. Get it signed by Mozilla, so it installs in regular Firefox.
 4. Catch up with the rest of Claude in Chrome: file uploads, console and network tools, session recordings, saved shortcuts and scheduled tasks. Then macOS and Windows.
-5. Compare both tools on the same tasks and publish the results, including where ours is worse.
+5. Compare both tools on the same tasks and publish the results, including where ours is worse: first for core browsing, as soon as version 1 is there, and again before any wider claim.
 
-**The known hard part:** Firefox gives add-ons no way to make clicks that count as real user input, so some sites may ignore them. We plan an optional mode for those sites that uses Firefox's own remote control. It will be off by default.
+**The known hard part:** Firefox gives add-ons no way to make clicks that count as real user input, so some sites may ignore them. For those sites we want to look at an optional mode that uses Firefox's own remote control. It would be off by default, and it [may not work as people expect](docs/own-firefox/DEFINITION.md#what-comes-after-version-1).
 
 The new code goes in its own folders, so Mozilla's updates can still be merged. It has the same license as Mozilla's code: MIT or Apache 2.0.
 
