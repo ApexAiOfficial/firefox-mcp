@@ -65,14 +65,14 @@ Other shapes we looked at for the same goal, and why we did not choose them:
 
 ### Why not join one of the other add-ons?
 
-It is a fair question, and it is [still open](#11-open-decisions). FoxWright is the one to ask it about. By its description it has most of version 1 today. It also has things that version 1 will not have. Four points are answered differently there from what we plan:
+It is a fair question, and FoxWright is the one to ask it about. By its description it has most of version 1 today. It also has things that version 1 will not have. Four points are answered differently there from what we plan:
 
 - **Two locks.** It asks for access to all sites when it is installed, and the user can take that away in Firefox's settings, for one site or for all. We want it the other way round: Firefox itself keeps every site closed until the user opens it.
 - **No switch that opens everything.** It has one. We do not want one.
 - **Questions before big steps.** It can ask, but does not at first. We ask from the start.
 - **Between two open sites.** Once in a session for each site, we ask before the client does anything there but read or open its start page, and we name the other sites it has read. We found no such question there.
 
-These are choices, not mistakes, and most of them could be changed there as well as built here. Until the question is decided, the plan begins with work that is useful in both cases: test pages, tables of cases, and the comparison of [section 7](#7-what-as-good-as-claude-in-chrome-means).
+These are choices, not mistakes, and most of them could be changed there as well as built here. **Decided on 2026-12-24: for now, this project goes on alone.** Joining stays possible, and we look at the question again before the first package that builds the add-on. So the plan begins with work that is useful in both cases: test pages, tables of cases, and the comparison of [section 7](#7-what-as-good-as-claude-in-chrome-means).
 
 ## 5. Version 1
 
@@ -99,7 +99,7 @@ Each line is a promise with its known limit. [SPEC.md](SPEC.md) makes it exact.
 
 ### What comes after version 1
 
-In this order, as in the [root README](../../README.md#roadmap):
+In this order. The [front page](../../.github/README.md#roadmap) shows it in short:
 
 1. File and image uploads, downloads and saved screenshots.
 2. Console and network tools.
@@ -294,7 +294,7 @@ All of this holds:
 | A security fix does not reach users | Depends on the way of distribution, see [section 11](#11-open-decisions). In both ways, each version of the add-on knows the oldest helper and server version that is still safe. It refuses older ones and names the update command. Security notices are published on GitHub |
 | Firefox changes a function we depend on | Run the tests against each new Firefox version |
 | Claude in Chrome moves on | Date every comparison. Repeat it before each claim |
-| Another add-on, or Firefox itself, gets there first | Mozilla has an assistant of its own, and an experiment for connecting others ([precise mode](#what-comes-after-version-1)). Look at the field again before the first package that builds the add-on, and before each claim. Joining stays possible ([section 11](#11-open-decisions)) |
+| Another add-on, or Firefox itself, gets there first | Mozilla has an assistant of its own, and an experiment for connecting others ([precise mode](#what-comes-after-version-1)). Look at the field again before the first package that builds the add-on, and before each claim. Joining stays possible ([section 4](#why-not-join-one-of-the-other-add-ons)) |
 
 ## 10. What we assume
 
@@ -313,5 +313,6 @@ Each of these would change the plan if it turned out wrong. The plan checks them
 | - | - | - | - |
 | The public name | ApexAi's owner | The first signed version | Mozilla's policy asks for "`<name>` for Firefox" if the name uses "Firefox". The name must not suggest that Anthropic or Mozilla made it |
 | Listed in Mozilla's add-on store, or signed and offered on GitHub only | ApexAi's owner | The first signed version | Listed: Firefox updates the add-on by itself, so a security fix arrives without the user. GitHub only: we publish an update file and name its address in the add-on, and Firefox looks there ([Mozilla's guide](https://extensionworkshop.com/documentation/manage/updating-your-extension/), read on 2026-12-24). If we forget it, users must update by hand and learn of a fix only from our notice. The same policies apply to both ways. One relief for simple add-ons, consent without a question, exists only in the store. We do not use it, because our add-on asks |
-| Go on alone, join FoxWright, or build on it | ApexAi's owner | The first package that builds the add-on | See [section 4](#why-not-join-one-of-the-other-add-ons). Its licence would have to be clear first: on 2026-12-24 its code named Apache 2.0, its page in Mozilla's store MPL 2.0 |
 | macOS in version 1, right after it, or in its [present place](#what-comes-after-version-1) after files, developer tools, recordings and shortcuts | ApexAi's owner | The helper is built | The design does not rule it out. The helper's place, its registration and all tests would have to be done a second time, on a Mac |
+
+**Decided:** for now, the project goes on alone, and does not join FoxWright or build on it (ApexAi's owner, 2026-12-24). The reasons are in [section 4](#why-not-join-one-of-the-other-add-ons). If that changes, FoxWright's licence has to be clear first: on 2026-12-24 its code named Apache 2.0, its page in Mozilla's store MPL 2.0.

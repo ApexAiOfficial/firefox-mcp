@@ -49,7 +49,7 @@ And, for practical reasons:
 
 - code, text or test pages copied from other projects or sites, whatever their licence. What we publish is our own, so that its licence stays clear;
 - a new dependency in the add-on. The local programs have one: the official MCP library;
-- changes to Mozilla's files, which would make its updates hard to merge. The one exception is our own section at the top of the root README;
+- changes to Mozilla's files, which would make its updates hard to merge. Our front page is [`.github/README.md`](../../.github/README.md), the README in the root folder is Mozilla's;
 - features that are in no package. Open an issue first, so that you do not work for nothing.
 
 Be civil. Insults and harassment are removed, and so is whoever goes on with them.

@@ -246,13 +246,12 @@ They belong to ApexAi's owner and are explained in [DEFINITION.md](DEFINITION.md
 
 | Decision | Needed before | What can go on without it |
 | - | - | - |
-| Go on alone, join FoxWright, or build on it | PKG-10, the first package that only an add-on of our own needs | PKG-01 to PKG-09. Test pages, case tables, both sets of rules and the comparison are useful in all three cases |
 | macOS in version 1, right after it, or later as listed | PKG-11, the helper. Deciding later is possible, but then parts that are finished are opened again | PKG-01 to PKG-10. If it is version 1, the trial, the helper, set-up and the full run get a second part on a Mac, and the specification and this plan change first |
 | Public name; Mozilla's store or GitHub only | PKG-37 | Everything else. Until then the working names stand in one file, and the guide of PKG-35 uses them too |
 
 Two results can also change the plan. If PKG-02 finds that something does not work as the specification says, the specification changes before the packages that rest on it. If PKG-26 finds that too few real steps work, the order of the work after version 1 changes ([measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored)).
 
-Before PKG-10, and again before each claim, someone looks at what other add-ons and Firefox itself offer by then, and writes the result with its date into [ASSESSMENT.md](ASSESSMENT.md#7-others-with-the-same-aim). It belongs to the first decision above.
+Before PKG-10, and again before each claim, someone looks at what other add-ons and Firefox itself offer by then, and writes the result with its date into [ASSESSMENT.md](ASSESSMENT.md#7-others-with-the-same-aim). For now the project [goes on alone](DEFINITION.md#why-not-join-one-of-the-other-add-ons). If that look changes the answer, PKG-01 to PKG-09 stay useful: test pages, case tables, both sets of rules and the comparison serve any add-on.
 
 ## 5. Where each requirement is completed
 

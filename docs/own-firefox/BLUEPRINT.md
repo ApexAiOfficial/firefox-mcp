@@ -325,8 +325,8 @@ The refusals are in [DEFINITION.md](DEFINITION.md#what-we-say-no-to). In additio
 ## 12. How Mozilla's updates keep merging
 
 - **All our code goes into one new folder**, `own-firefox/`, and all our documents into `docs/own-firefox/`. Our automatic tests get one workflow file of their own.
-- **The only file of Mozilla's that we change is the root `README.md`.** It carries the section "What we are building" and a link to these documents. Our section is at the top, in one piece, so a conflict can only happen there and is easy to solve.
-- **We never edit Mozilla's source, tests, scripts, workflows or version number.** If we find a fault in Mozilla's code, it belongs in Mozilla's project, not in a patch of ours.
+- **We change none of Mozilla's files:** no source, tests, scripts, workflows, documents or version number. Our front page is `.github/README.md`, which GitHub shows in place of the `README.md` in the root folder. That one stays Mozilla's, word for word.
+- **We do not repair Mozilla's code here.** If we find a fault in Mozilla's code, it belongs in Mozilla's project, not in a patch of ours.
 - **Our folder has its own dependencies.** Mozilla's package does not install, build, test or publish anything of ours, and ours does not import anything of theirs.
 - **Taking an update** is a normal merge from `mozilla/firefox-mcp` into our `main`, through a pull request, with Mozilla's tests and ours. We do not rewrite published history.
 - **We do not release Mozilla's package.** This fork publishes nothing under Mozilla's name.
