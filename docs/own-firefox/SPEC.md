@@ -1,0 +1,923 @@
+# Specification
+
+> **Draft for review.** Everything on this page is planned. Nothing of it is built.
+
+This page is exact enough to build version 1 from. What version 1 is for is in [DEFINITION.md](DEFINITION.md), why it has this shape is in [BLUEPRINT.md](BLUEPRINT.md), and who builds what in which order is in [PLAN.md](PLAN.md). "P-" numbers are the experiments in [ASSESSMENT.md](ASSESSMENT.md#4-experiments).
+
+## 1. How to read this page
+
+- **Requirements** stand in tables with an ID, for example R-SITE-03. "Must" and plain statements in these tables are binding. Text outside the tables explains.
+- **Tests** stand in the last column. The automatic test of a requirement carries its ID in its name, so that a script can show what is covered.
+- **Limits** such as `QUESTION_TIME` are names. Their values are in [section 17](#17-limits).
+- **Errors** such as `site_closed` are explained in [section 15](#15-errors).
+- **Working names.** Until there is a public name, folder, command and registration are called `own-firefox` (`own_firefox` where Firefox does not allow a hyphen).
+
+| Kind of test | What it is |
+| - | - |
+| U | A test of one function, without a browser |
+| F | A real Firefox with a temporary profile, the add-on and the test site. The test sends calls as our server would, and presses real buttons through WebDriver BiDi |
+| P | The real helper, server or set-up command as running programs, without Firefox. The test itself speaks on the other side. What depends on Firefox is never tested in this way only |
+| E | The whole chain: a reference MCP client, our server, the helper, Firefox |
+| M | By hand, with written steps. The result is recorded with date and versions |
+
+**The test build** is the add-on plus calls and waiting places that only tests need, for example a call that returns what it was given. They are in files of their own, and R-REL-04 proves that the signed package does not have them.
+
+What Firefox does is never taken from an imitation. Where a real Firefox cannot produce a fault on demand, the test cuts or kills the real part.
+
+## 2. Modules
+
+Everything lives in `own-firefox/`.
+
+| Module | Is responsible for | Does not | May use |
+| - | - | - | - |
+| `protocol/` | Message forms, their checks, limits, error codes | Do anything by itself | Nothing |
+| `addon/core/connection` | Port to the helper, greeting, versions, reconnecting | Look into calls | `protocol` |
+| `addon/core/sessions` | Sessions and their states, stop | Decide about sites | `store`, `questions` |
+| `addon/core/tabs` | Which tab belongs to which session, groups | Read pages | `store` |
+| `addon/core/sites` | Site rules and Firefox's site permission | Show anything | `store` |
+| `addon/core/questions` | The queue of questions and their answers | Decide without the user | `store`, `ui` |
+| `addon/core/bigsteps` | Says whether a described step is a big step. Pure function plus word lists | Touch a page | Nothing |
+| `addon/core/private` | Recognises private fields, text and addresses. Pure functions | Store what it finds | Nothing |
+| `addon/core/gate` | The only way to a page: runs the checks in order, then the step | Keep rules of its own | All of `addon/core`, `page` |
+| `addon/core/capture` | Takes and covers screenshots | Be called except by `gate` | `private` |
+| `addon/core/journal` | The list of actions | Hold page content | `store` |
+| `addon/core/store` | Saved state and its versions | | `protocol` |
+| `addon/page/` | Reads one document or does one step in it | Send messages or keep secrets | `private`, `protocol` |
+| `addon/ui/` | Question window, status panel, settings, first page | Decide | `questions`, `sessions`, `sites`, `journal` through messages |
+| `local/server` | MCP on one side, our messages on the other | Decide, or store anything on disk | `protocol`, the MCP library |
+| `local/helper` | Passes messages between sockets and Firefox | Look into them | `protocol` |
+| `local/setup` | Registers, checks and removes | Change settings of the AI client | `protocol` |
+| `testsite/`, `tests/`, `compare/` | Test pages, tests, comparison with Claude in Chrome | Ship to users | All |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-MOD-01 | Only `gate` may call the Firefox functions that run a script in a page, open, close, load or move a tab, or take a picture. `capture` and `tabs` offer theirs to `gate` only | U: a check of the source finds these functions in no other module |
+| R-MOD-02 | The add-on contains no code from outside, loads none, and does not turn text into code. Its pages have a content security policy that allows only its own files, no connections and no embedding | U: a check of the built package. F: a page of the add-on that tries each of these fails |
+| R-MOD-03 | None of the three parts can open a network connection or a network port. The add-on has no such function in its files. The helper and the server use only sockets with a path in our folder, through one file that takes nothing else. The parts of the MCP library that speak HTTP are left out when the programs are built | U: a check of the built files finds none of the functions for HTTP, TLS, UDP or WebSockets, and finds the function for sockets in that one file only. It passes on a right build and fails on one that listens on a port number. E: R-REL-02 |
+| R-MOD-04 | The page script answers only through its return value. The core accepts messages only from the add-on's own pages, recognised by the sender Firefox reports, never from a page script, a page or another add-on | F: a page, a page script and a second add-on send each message the core knows. Nothing changes |
+| R-MOD-05 | If a check in the core ends with an unexpected error, the answer is "no": the step does not run and the client gets `internal_error` | U: each check is made to throw once |
+| R-MOD-06 | At each start the core checks that Firefox has every function it needs. If one is missing, the tools that need it answer `unsupported_firefox`, and the panel says so. If the gate itself cannot work without it, the add-on stays off and says why | U, F: functions hidden one by one in the test build |
+| R-MOD-07 | The page script is placed only by a step or a reading, only in the one document meant, and only in the add-on's own script world, never in the page's. None is declared in the manifest or registered in advance | U: a check of the package. F: a tab of the user on a site with an "always" rule has no script of ours |
+
+## 3. Connection
+
+### The way between the parts
+
+- Firefox starts the helper through native messaging when the add-on is switched on. The helper belongs to this one Firefox.
+- The helper opens a socket in the folder `own-firefox` inside the user's private runtime folder: `$XDG_RUNTIME_DIR`, or `/run/user/<user id>` if that variable is missing. The socket's name is 32 random hexadecimal digits and `.sock`.
+- Each AI client session starts its own server. The server looks into that folder and connects to the helper that says it is active.
+
+### How a server finds the active helper, and how two helpers avoid each other
+
+The first message on every connection to a helper is for the helper itself. It is one of the first two in this table. If it is anything else, the helper closes the connection. After a server has got the answer `active`, the helper passes on everything that follows without reading it.
+
+| Type | From | Fields | Meaning |
+| - | - | - | - |
+| `who` | Server, helper, set-up command | | Are you active? |
+| `leave` | Set-up command | | End now. Used by `own-firefox remove` |
+| `i_am` | Helper | `state`: `starting` or `active` | The answer to `who` |
+
+| Moment | What a helper does |
+| - | - |
+| Start | It creates its socket under its new name, state `starting`. Only then does it look for others and asks each of them `who` |
+| The other socket refuses the connection | Nobody listens there any more. The file is removed |
+| The other one answers `active`, or accepts the connection but does not answer within `FIND_TIME` | It is alive. The new helper asks again, three times in all, one second apart. If it is still there, the new one tells its Firefox `another_firefox` and ends |
+| The other one answers `starting` | The one with the lower name goes on. It asks again once a second and follows the row that fits the new answer. The other one tells its Firefox `another_firefox` and ends |
+| No other one is left | It looks once more. If nothing new is there, it greets the core. With the core's `welcome` its state becomes `active`, and from then on it takes servers |
+| Its input from Firefox ends, or it gets `leave` | It closes and removes its socket first, and then ends |
+
+A server asks all sockets it finds at the same time and takes the one that answers `active` within `FIND_TIME`. It never removes a socket.
+
+### States of the connection
+
+| State | Meaning | Goes to |
+| - | - | - |
+| `off` | The user has not switched the add-on on, or pressed stop | `connecting`, only when the user switches it on |
+| `connecting` | The helper is starting, or versions are being compared | `ready`; `retrying`; `broken` if versions do not fit, another Firefox is connected, or the local programs are missing; `off` |
+| `ready` | Servers can connect | `retrying` if the port ends; `off` |
+| `retrying` | The port ended. The core tries again after 1, 2, 4, 8 and 16 seconds | `ready`; `broken` after the fifth try; `off` |
+| `broken` | The panel names the reason and what to do. The core tries again once a minute, woken by a timer in Firefox, which also starts a stopped background script | `ready`; `connecting` when the user presses "try again"; `off` |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-CON-01 | While the state is `off`, no helper runs and no call reaches the core. What a client hears then is in the table of R-SES-10 | E: a server started while off gets `not_connected`; the list of processes shows no helper |
+| R-CON-02 | `off` and "on" are stored and survive a restart of Firefox. After installation the state is `off` | F: restart in both states |
+| R-CON-03 | The helper refuses to start its socket if the runtime folder is missing, is a link, belongs to someone else or is open to others. It never uses another place. Our folder has mode 0700, the socket 0600 | U: each case. P: modes of folder and socket are read from the disk |
+| R-CON-04 | A connection from another user of the computer fails | M: a second account on a test computer tries to connect |
+| R-CON-05 | At most one helper per user is active, by the table above | P: 50 rounds with two helpers started together, some with sockets left over from a killed helper. A helper that is paused by the system for 10 seconds in each state and then goes on never leads to two active ones, and none waits longer than 5 seconds after the other one has become active |
+| R-CON-06 | A socket left over by a dead helper is removed by the next helper and does not disturb a server | P: kill the helper, start again |
+| R-CON-07 | The helper ends within 2 seconds after its input from Firefox ends, and removes its socket. Our server ends within 2 seconds after its input from the client ends | E: close and kill each side |
+| R-CON-08 | The core follows the state table above. It never starts a helper faster than the table says | F: a helper that dies at once, five times |
+| R-CON-09 | While the state is not `off`, something always starts a stopped background script again: a timer in Firefox at least once a minute, the start of Firefox, and the opening of the panel. The script then reads its state and connects again without the user | F: stop the background script in each state except `off`, and wait |
+| R-CON-10 | If the server finds no active helper, a call returns `not_connected` within 2 seconds (after stop see R-SES-10), with a text that names the three usual reasons: Firefox is closed, the add-on is off, set-up is missing. The next call looks again | P: no folder, no socket, a dead socket, a socket that does not answer |
+| R-CON-11 | A restart of the add-on never takes its own old helper for another Firefox | F: 50 restarts of the add-on, none of which shows `another_firefox` |
+
+## 4. Messages
+
+### Form
+
+A message is one JSON object in UTF-8, preceded by its length in bytes as a 32-bit number, lowest byte first. This is the form Firefox uses for native messaging on the systems we support. The socket uses the same form.
+
+Between helper and core, each message is wrapped so that several servers can share one port:
+
+| Wrapper | Meaning |
+| - | - |
+| `{ "link": 3, "open": true }` | Server number 3 has connected |
+| `{ "link": 3, "message": { … } }` | A message from or to server number 3, unchanged |
+| `{ "link": 3, "closed": true }` | Server number 3 is gone. In the other direction: close it |
+| `{ "link": 0, "message": { … } }` | The helper itself, only for its greeting |
+
+### The messages
+
+The messages for the helper itself are in [section 3](#3-connection). All others:
+
+| Type | From | Fields | Meaning |
+| - | - | - | - |
+| `hello` | Server, helper | `part` (`server` or `helper`), `release`, `protocol` (`lowest` and `highest` version it knows), from the server also `client` (`name`, `version`) and, if it has one, `resume` (a token) | Greeting |
+| `welcome` | Core | `protocol` (the version both use), `release`, and to a server `resumed` (yes or no) | Versions fit |
+| `refuse` | Core, helper | `code`, `message`, `update` (`add-on` or `local programs`, only for `version_mismatch`) | No connection |
+| `session` | Core | `state` (`active` or `ended`), `token` if active, `reason` if ended: `stopped_by_user`, `ended_by_user`, `away_too_long` or `restarting` | The session changed |
+| `call` | Server | `id`, `tool`, `args` | One tool call |
+| `progress` | Core | `id`, `state` (`waiting_for_user` or `working`) | Sent at once and then every `PROGRESS_EVERY` |
+| `result` | Core | `id`, `ok: true`, `info`, and if needed `page` and `image`; or `id`, `ok: false`, `error` | The one answer to a call |
+| `cancel` | Server | `id` | The client no longer wants the call |
+| `bye` | Server | | The client has closed the session |
+
+### Our words and the page's words
+
+They never share a field.
+
+- **`info`** holds only values the add-on made itself: numbers, yes or no, fixed words, names of tabs, references, and sites as Firefox reports them.
+- **`page`** holds everything a page can choose, such as text, names, titles and addresses. It is a list of parts. Each part names the one site it comes from. Content of two sites never stands in one part.
+- **`image`** holds `kind` (always `jpeg`) and `data`.
+
+```json
+{
+  "type": "result", "id": 12, "ok": true,
+  "info": { "outcome": "done", "tab": "t2", "site": "https://shop.example", "changes": ["content"] },
+  "page": [ { "site": "https://shop.example", "title": "Basket", "address": "https://shop.example/basket" } ]
+}
+```
+
+An error has these fields. `info` is there only if the table in [section 13](#13-tools) or [section 15](#15-errors) says so, and follows the same rule as above.
+
+```json
+{ "type": "result", "id": 13, "ok": false, "error": { "outcome": "refused", "code": "site_closed", "by": "user", "message": "The user has not opened this site.", "info": { "tab": "t2", "site": "https://other.example" } } }
+```
+
+`outcome` is one of the [three outcomes](BLUEPRINT.md#the-three-outcomes-of-a-step). `done` comes with `ok: true`. `refused` and `unknown` come with `ok: false` and a code from [section 15](#15-errors). `by` is `user`, `rule`, `core` or `nobody`.
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-MSG-01 | A message that is not valid JSON, has an unknown type, lacks a field, has an unknown field or a value outside its limits is refused. Nothing is guessed or repaired. From the server: the call gets `bad_request` if it has a usable `id`, otherwise the core closes the link. From the core: the server gives its open calls `outcome_unknown`, closes the connection and connects again as after a break | U: a list of at least 100 broken messages. E: ten of them sent by a false server. P: ten of them sent to a server |
+| R-MSG-02 | Size limits hold on every border: `CALL_SIZE` towards the core and `RESULT_SIZE` back. The helper closes a link that announces a larger message, without reading it, before anything reaches Firefox, and the other links go on. It checks size and outer form only | E: one byte below, at and above each limit; a second session keeps working |
+| R-MSG-03 | The helper passes messages on unchanged, and never writes a message or part of one to a file or log | P: compare what goes in and comes out for 1,000 random messages; search its output for marked text |
+| R-MSG-04 | At the greeting, both sides use the highest protocol version they share. If there is none, the core answers `version_mismatch` and names the part that is older. A message before the greeting closes the link | U: all combinations of ranges. E: an older and a newer server |
+| R-MSG-05 | The add-on knows the oldest release of the local programs that is still safe. An older one gets `version_mismatch` with the command that updates it | E: a server that reports an older release |
+| R-MSG-06 | A new field or a new meaning needs a new protocol version. The add-on supports the current and the one before it for as long as the earlier one is safe | U: recorded messages of each published version are kept and replayed. This starts with version 2 |
+| R-MSG-07 | Each call that reaches the core gets exactly one `result`, also after stop, a refusal, a cancellation or an error in the core, as long as its connection exists | E: the list of all error cases, counting results |
+| R-MSG-08 | Call numbers grow within a session, also across a break. A number that is not higher than the last one gets `bad_request` and does not run | E: send the same call twice, also before and after a break |
+| R-MSG-09 | `info` and `error` never contain text that a page can choose, except the site, which is taken from Firefox | U: the result forms allow only the values of section 13. F: a page with marked text in every place a page can fill |
+| R-MSG-10 | The server turns a result into MCP text blocks: first `info` as JSON, then each part of `page` between two lines that carry its site and a random number made for this result. A part begins with one line for each of `tab`, `frame`, `title`, `address` and `holds` that it has, written as name, colon and value, with the page's words in quotation marks as in [section 13](#13-tools). After an empty line comes its `text`. A picture is a block of its own. An error is one text block with `isError` | U: page text that contains such lines with other numbers stays inside. P: with the reference client |
+| R-MSG-11 | If the connection ends, the server answers all open calls with `outcome_unknown` at once. If a call is sent and nothing arrives for `SILENCE_TIME`, it answers with `outcome_unknown` and sends `cancel`. A late result is dropped, never delivered | P: a connection that ends, and a helper that stops passing messages on |
+| R-MSG-12 | On `cancel`, a step that has not started never starts, and its question closes. A step that has started is not undone. The result is `cancelled`, by the table of R-SES-13. The server gives the client no answer to a call that the client itself has cancelled, as MCP asks | F: cancel in each phase |
+| R-MSG-13 | No part ever sends a call a second time by itself | E: cut the connection in each phase, count the steps on the test site |
+| R-MSG-14 | The helper answers `who` and `leave` itself and reads nothing after them. A first message of any other type closes the connection | P: each type as first message |
+
+## 5. Sessions and stop
+
+A **connection** is one server that is connected. A **session** is the user's yes to that connection. A connection has at most one session at a time, and a session outlives its connection for `AWAY_TIME`.
+
+| State | Meaning |
+| - | - |
+| `new` | Connected, no session |
+| `asking` | The user sees the question for a session |
+| `active` | Session with a connection. Calls are carried out |
+| `away` | Session without a connection. Nothing new starts |
+
+**The pause.** After certain events no connection gets a question for a new session for `SESSION_PAUSE`. It holds for all connections without a session, because the core cannot tell programs apart. Active sessions go on. The user can lift it in the panel.
+
+What each event does. A field with "-" cannot occur.
+
+| Event | `new` | `asking` | `active` | `away` |
+| - | - | - | - | - |
+| A call other than `status` | If `session_ended` still has to be said (R-SES-12): that, stays `new`. Else, in the pause: `session_refused`, stays `new`. Else a question, `asking` | Waits for the same question | Runs | - |
+| Yes | - | `active`. The waiting calls go on in their order | - | - |
+| No, or the window is closed | - | `new`, and the pause starts. Waiting calls get `session_refused` | - | - |
+| No answer within `QUESTION_TIME` | - | `new`. Waiting calls get `question_timeout`. The second time in a row also starts the pause | - | - |
+| The last waiting call is cancelled | - | `new`, the question closes. No pause | Stays `active` | - |
+| `bye` | The connection is gone | The question closes, the connection is gone | The session ends, the connection is gone | - |
+| The connection ends without `bye` | The connection is gone | The question closes, the connection is gone | `away` | - |
+| A server greets with the right token | - | - | - | `active` |
+| `AWAY_TIME` is over | - | - | - | The session ends |
+| The user ends the session in the panel | - | - | The session ends, `new`, and the pause starts | The session ends, and the pause starts |
+| The background script is stopped by Firefox. This also ends all connections | The connection is gone | The question closes, the connection is gone | `away` | Stays `away`. The time goes on |
+| Stop | The add-on is `off`. All connections are gone | The same, the question closes | The same, the session ends | The same, the session ends |
+| The pause is over or lifted | The next call asks | - | - | - |
+
+**When a call is cut short.** "Not started" means: it waits in the line or for a question. "In the page" means: the step was handed to the page.
+
+| What happens | Not started | In the page | Who answers |
+| - | - | - | - |
+| `cancel` | refused, `cancelled` | unknown, `cancelled` | The core, at once |
+| The user ends the session | refused, `session_ended` | unknown, `session_ended` | The core, at once |
+| Stop | refused, `stopped_by_user` | unknown, `stopped_by_user` | The core, before it ends the port |
+| The tab is closed | refused, `tab_closed` | unknown, `tab_closed` | The core, at once |
+| The tab leaves the session in any other way (R-TAB-07) | refused, `tab_not_yours` | unknown, `tab_not_yours` | The core, at once |
+| `bye` | Nobody is there to be told. The list of actions keeps: refused, `session_ended` | The list keeps: unknown, `session_ended` | - |
+| The connection ends, for whatever reason | unknown, `outcome_unknown`. The step never starts, but the server cannot know that | unknown, `outcome_unknown` | The server, at once |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-SES-01 | A session becomes active only through the user's yes in our window, before its first call, also if all its sites have an "always" rule. No setting of the client, file of a project or option of a program can replace it. The question shows the name the client gives itself as "calls itself", cut to 40 characters | F: every other way into `active` is tried |
+| R-SES-02 | `status` works in every state, asks nothing, and tells only what section 13 lists. It does not reveal "always" and "never" rules or other sessions | E: with rules and a second session present |
+| R-SES-03 | The core follows the event table above, in every field | F, E: one test for each field that can occur; a program that connects 100 times during the pause |
+| R-SES-04 | At most `SESSIONS_MAX` sessions are active or away. One more gets `busy` | E |
+| R-SES-05 | Tabs, references, questions, session rules and results belong to one session. A tab of another session gets `tab_not_yours`, the same answer as one that does not exist. A reference of another session gets `page_changed`, the same answer as one that was never given | E: two clients use each other's values in every tool |
+| R-SES-06 | Only a server that greets with the token of a session within `AWAY_TIME` takes that session up without a question. Any other server is `new`, also one with a wrong or old token. The token is random, at least 128 bits, made when the user accepts, void when the session ends, and never written to disk by any part | E: helper killed; server cut for less and for more than the time; another server without token, and one with a wrong or old token, during `away` |
+| R-SES-07 | When a session ends for any reason, its running call ends, its questions close, its session rules and tab list are deleted, its group is dissolved, and its tabs stay open | E: `bye`, killed client, time-out, stop |
+| R-SES-08 | A stop of the background script by Firefox loses nothing but the pieces that [section 16](#16-settings-saved-state-set-up-and-removal) marks as lost. A session is gone when Firefox closes or the add-on restarts | F: stop the background script in each state; restart Firefox. Stop it between `read_page` and `click`, leave the page, read again and use the old reference: `page_changed`. The same for tab names, call numbers, refusals and the mark "handed over" |
+| R-SES-09 | **Stop**, in the panel, in every question window and as a keyboard shortcut the user can set. In this order: the core stores `off`, and from that moment no step starts; all questions close; each running and waiting call gets its result and each server a `session` message; the core ends the port, at the latest `LAST_WORDS` after the press. The panel shows "stopped" as soon as `off` is stored. Stop never waits for a page or a program | F: press stop during each kind of step and question; restart right after |
+| R-SES-10 | What a client hears after stop: a server that was connected gives `stopped_by_user` for its running calls within 1 second, and for each later call by itself, until it finds an active helper again. A server that was started after the stop gives `not_connected`. When the user has switched the add-on on again, the next call of either asks for a new session. For this, a server forgets its token as soon as a `session` message says `ended` with the reason `stopped_by_user`. With any other reason it keeps the token until the client has heard `session_ended` (R-SES-12) | E: each of the three cases; the time is measured in 100 runs |
+| R-SES-11 | A step with several parts, such as typing several lines or waiting, checks for stop, cancel, the end of the session and the end of the connection before each part | F: stop during a long text; the rest is not typed |
+| R-SES-12 | After a session has ended other than by stop, the client hears `session_ended` exactly once: for its running calls or, if there was none, for its first call afterwards. This also holds if a server comes back too late or after the add-on was restarted: the core answers its old token with `resumed: no` and remembers to say it. The message says that the old tabs are no longer available, and whether the next call asks for a new session or the pause holds | E: ended by the user, by `AWAY_TIME`, and by a restart of the add-on, each while no call runs, and again with the connection cut before the next call: the first call gets `session_ended`, the second a question, or `session_refused` in the pause. Running calls: R-SES-13 |
+| R-SES-13 | A call that is cut short ends as in the table above. A result that is ready while the session is `away` is dropped and noted in the list of actions | E: each row in each of the two moments |
+
+## 6. Tabs
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-TAB-01 | A session can use only tabs it opened, tabs opened by those tabs, and tabs the user handed over. All other tabs are invisible to it, also their number | E: with 10 foreign tabs, in every tool and result |
+| R-TAB-02 | The session's tabs are in one tab group. Its name starts with "AI:" and the client's name, cut to 20 characters. The group appears with the first tab | F |
+| R-TAB-03 | Tabs are named `t1`, `t2` and so on for each session, and a name is never used again | U, E |
+| R-TAB-04 | A tab opened by a tab of the session joins the session, whatever opened it. It has no rights of its own: its site needs a rule. If neither the client nor the core opened it, it counts as handed over | F: link, `window.open` after a real click, `target="_blank"` |
+| R-TAB-05 | A tab moved into the group is not part of the session, and the client cannot see it. The question window asks the user whether to hand it over, with its title and site. Without a yes it is taken out of the group again | F: by hand, and by a second add-on |
+| R-TAB-06 | "Share this tab" in the panel hands over the tab in front to the session the user picks, without a further question | F |
+| R-TAB-07 | A tab leaves the session at once when it leaves the group, when the group is dissolved, when the user takes it back in the panel, and when it is closed. Later calls get `tab_not_yours`. A tab that Firefox does not let into the group does not join | F: each case, also in the middle of a step, which then ends by R-SES-13 |
+| R-TAB-08 | At most `TABS_MAX` tabs per session. `tab_open` then gives `limit_reached`. A tab opened by a page beyond that stays outside the session | F |
+| R-TAB-09 | New tabs open in the background, in the default container, unless the call says `show` | F |
+| R-TAB-10 | After a crash, Firefox may restore a group without a session. It gives nobody access to its tabs. The add-on does not touch such a group, because it cannot tell it from one the user has made | F: kill and restore |
+
+## 7. Site rules
+
+A **site** is scheme, host and port, for example `https://shop.example`. `https://www.shop.example` is another site.
+
+| Rule | Opens the site for | Ends |
+| - | - | - |
+| Once | The one call that asked | With that call |
+| This session | This session | With the session |
+| Always | All sessions | When the user removes it |
+| Never | Nobody, and nobody asks. It covers the host with all its subdomains, schemes and ports | When the user removes it |
+
+To each "always" rule the user can add "ask before every change here". It makes that site stricter than the level in [section 9](#9-big-steps), never looser. We keep no list of sites on which "always" is not offered, and the guide says so.
+
+Which site a document belongs to:
+
+| Document | Site |
+| - | - |
+| `http:` and `https:` | Its own scheme, host and port |
+| `about:blank` and `srcdoc` frames | The site of the page that contains or opened them |
+| `blob:` | The site inside the address |
+| `data:` frames | None. Always closed |
+| Everything else: `about:`, `file:`, `moz-extension:`, `view-source:`, Firefox's PDF viewer, pages where Firefox forbids add-ons | None. `unsupported_page` |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-SITE-01 | Without a rule, a site is closed: nothing in it is read, changed or photographed, and its title and full address are not given to the client. Leaving, closing and showing a tab stay possible (R-STEP-09) | F: all tools on a site without a rule |
+| R-SITE-02 | Rules that open a site match exactly, without any placeholder. Another scheme, port, host or subdomain is another site. Hosts are compared in their ASCII form | U: a table of at least 60 pairs, with punycode, trailing dots, upper case, IPv6 and default ports |
+| R-SITE-03 | "Never" wins over every other rule. For `localhost` and addresses made of numbers it covers only the exact port, so that one local project does not close another. "Once" and "this session" never reach another session | U, E |
+| R-SITE-04 | Both locks are needed: our rule, and Firefox's permission for the host. If one is missing the site is closed | F: rule without permission; permission without rule |
+| R-SITE-05 | A yes in our question window asks for Firefox's permission in the same click, if it is missing. If the user refuses that, no rule is stored, and the client gets `site_closed` | F: Firefox's question answered with yes and no. If a test cannot press "no" there, M |
+| R-SITE-06 | Firefox's permission for a host is given back when no rule needs it any more: after the step for "once", at the end of the session for "this session", when the user removes an "always" rule, and at once for "never". When the background script starts, it gives back what no rule needs. The permission for all sites is not touched here (R-SHOT-02) | F: read Firefox's list after each case, also with two ports of one host |
+| R-SITE-07 | If the user takes Firefox's permission away in Firefox's own settings, the site is closed at once, whatever our rules say. The next step on it asks again | F |
+| R-SITE-08 | The core checks the site of every frame itself, also when Firefox would refuse. A step in a frame needs the frame's site and the sites of all pages around it to be open | F: open frame in a closed page, and the reverse |
+| R-SITE-09 | After two refusals for the same site in a session, further calls get `site_closed` without a question | F |
+| R-SITE-10 | The user can see, change and remove every rule in the settings, also "ask before every change here". A change works for the next step | F |
+| R-SITE-11 | Nothing but the user's click in the question window or the settings can create or widen a rule | F: S-1 list, see R-REL-01 |
+| R-SITE-12 | **From one open site to another.** When a session has read a site, the core asks a `carry` question before the client, for the first time, enters text in another site or opens an address there that no page offered and that is more than the start page. **Read** means: something of the site stood in `page` or `image` of a result, also from a frame, and also a title in `tabs_list`. **The target** is the site of the document that gets the text, for a frame the frame's own site. **To enter text** is `type_text`, `set_field` with anything but true or false, and `press_key` with a character or Space, each single one. The question names the target and the sites read so far. A yes holds for this target until the session ends, also for what is read later, and the question says so. If the `site` question for the target comes after the reading, it names the read sites and its yes counts for both. An "always" rule does not replace this question | F: two sites with "always"; text, single keys, address and field; typing in a frame of another open site; one target twice; a site opened before and after the reading |
+
+R-SITE-12 stops nothing by itself: it makes visible, once for each target, that text can move. It does not compare what was read with what is typed, because a model can put the same fact in other words. It also does not cover what a page can learn from which of its own buttons, boxes and links are used. That is little at a time. And the list of sites read starts empty with each session, although the model may still know what it read in an earlier one. Both limits stand in the guide.
+
+## 8. Questions to the user
+
+| Kind | Asked when | Answers | A yes holds |
+| - | - | - | - |
+| `session` | A new client wants to work | Accept, refuse | Until the session ends |
+| `site` | A step needs a site without a rule | Once, this session, always, refuse, never | As the rule in section 7 says. "Once" holds until the end of the call that asked |
+| `address` | A long address that no page offered (R-NAV-08) | Allow this address, refuse | For this address, until the end of the call that asked |
+| `carry` | Text could move from one open site to another (R-SITE-12) | Allow for this session, refuse | For this target, until the session ends |
+| `step` | A big step, or any change at the level "every change" | Allow this step, refuse | For one step, until `ANSWER_AGE` after the click (R-ASK-08) |
+| `tab` | A tab was moved into the group | Hand it over, refuse | Until the tab leaves the session |
+
+**Several questions in one call** come one after the other in the order of this table. The `step` question is always the last one before the step, so no other question can use up its short time. A question about a site that was reached only by the step comes after it.
+
+| State | Goes to |
+| - | - |
+| `waiting` | `shown` when it is first in line; `void` |
+| `shown` | `yes`; `firefox`, if the yes needs Firefox's own permission; `no`; `expired` after `QUESTION_TIME`; `void` |
+| `firefox` | Firefox shows its own question, and our window says so. `yes` or `no` by the user's answer there; `expired` after `FIREFOX_TIME`; `void` |
+| `yes` | Holds as the table above says |
+| `no`, `expired`, `void` | Final |
+
+A question becomes `void` when its session ends, its connection ends (except a `tab` question, which belongs to no call), its call is cancelled, its tab closes, its page is left, also if "back" brings the same page again, or the background script stops. If the user answers Firefox's question with yes after ours has expired or become void, the core gives the permission back at once, because no rule needs it.
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-ASK-01 | Questions appear in a separate window that belongs to the add-on, never inside a page. No page can open, embed, read or script it | F: S-1 list |
+| R-ASK-02 | Only real input counts as an answer. An artificial click, a message or a changed address of the window does nothing | F |
+| R-ASK-03 | The answer buttons work only after the window has been in front for `BUTTON_DELAY` without a break. No button is preselected, and the Enter key does nothing until the user has moved to a button | F: click and press Enter before and after |
+| R-ASK-04 | One question is shown at a time. Up to `QUESTIONS_MAX` wait. One more gets `busy` | F |
+| R-ASK-05 | The window shows: who asks, the site (a host with other letters also in its ASCII form), what will happen, and how long the answer holds. For a step also the element, its form's target site and the text that will be entered. For an address the whole address. For `carry` the target and the sites read | F: compare with the call for each kind |
+| R-ASK-06 | Text from a page or from the client is shown as plain text, marked as "from the page" or "from the AI client", with invisible and direction-changing characters made visible, and cut to `SHOWN_TEXT`. The user can open the full text | U: a list of hostile strings. F |
+| R-ASK-07 | A value for a private field never appears, because such a call is refused before (R-PRIV-06) | F |
+| R-ASK-08 | A yes to a `step` question counts for exactly one step: same session, call, tab, document, frame, element with the same role, name, type and form target, and same values to enter. If the step uses a control in a form or sends one, all fields of that form, hidden ones too, must also be as they were when the question was put together. The page script keeps and compares them; the core learns only whether they are equal (R-PRIV-04). It works once and only until `ANSWER_AGE` after the click. Otherwise the client gets `page_changed`. A form with a field that changes by itself, such as a running time stamp, therefore cannot be used with a `step` question; the guide says so | F: change each of these between question and step, among them a hidden field, a private field and a new field |
+| R-ASK-09 | No answer within the time gives `question_timeout`. Closing the window counts as "refuse" | F |
+| R-ASK-10 | While a question waits, the toolbar button shows it, and a system notification says that a question is waiting, without naming site or content. A click on it brings the question to the front, as far as the desktop allows | F, M |
+| R-ASK-11 | Everything in our windows can be used with the keyboard alone and is named for screen readers. Text has a contrast of at least 4.5 to 1 | F: automatic check. M: one screen reader |
+| R-ASK-12 | Our windows never ask for a password or any other secret | M: at each release |
+| R-ASK-13 | One call can need several questions and still succeed, however long the user takes for each within its time | F: in a handed-over tab with entered text, go to a site opened before by a long address after reading another one, and answer each question after 60 seconds. The same with a new site. The outcome is `done` |
+| R-ASK-14 | While Firefox's own question is open, the call waits in the state `firefox`. No answer within `FIREFOX_TIME` gives `question_timeout` and stores no rule. A later yes in Firefox changes nothing | F: Firefox's question left open, answered in time, and answered too late |
+
+## 9. Big steps
+
+The user chooses one of two levels in the settings:
+
+| Level | A `step` question is asked before |
+| - | - |
+| **Big steps** (at first) | Every step that a rule below marks |
+| **Every change** | Every `click`, `type_text`, `press_key` and `set_field`, and everything a rule below marks |
+
+The user can also choose "every change" for a single site (section 7).
+
+### What the rules look at
+
+The page script describes the step, and the function below sees nothing but this description. The published cases have the same form.
+
+| Part | Values |
+| - | - |
+| `tool` | Name of the tool |
+| `key` | For `press_key`: the key with its modifiers, for example `Enter` or `Ctrl+S`. Otherwise empty |
+| `control` | `button`, `link`, `check box`, `radio button`, `option`, `text field`, `text area`, `editable area`, `other`, or `none` |
+| `name`, `tooltip` | What a screen reader would call the control, and its tooltip. For an option, the text of the option. Empty if there is none |
+| `value` | Only for buttons: the value the button carries |
+| `download` | Whether a link is marked as a download |
+| `form` | `none`, or: does it hold a private field ([section 10](#10-private-fields)); does it have a search role or type; does it have exactly one text field; does this step send it; and the name of the button that sends it, or that there is none |
+| `language` | The language of the page, from its `lang` mark or else from Firefox's language detection, or `unknown` |
+| `handed_over` | Whether the user handed over the tab |
+| `leaves_page` | `yes` for `navigate`, `tab_close`, a link with a known target outside this page, and a step that sends a form. `unknown` for any other button or link, because a script may lead away. `no` otherwise |
+| `text_entered` | `yes`, `no`, or `unknown` (R-NAV-10) |
+| `card_number` | Whether the text to enter holds a card number (PF-04) |
+
+"Form" means the HTML form a control belongs to or, if there is none, the closest dialog or section around it that contains input fields.
+
+**To use a control** means: to click it, to press Enter or Space on it, to set a check box or radio button, or to choose an option. Clicking into a text field, typing, hovering, scrolling and reading do not use a control.
+
+**To send a form** means: to use a button that sends it, or to press Enter in one of its one-line fields. In the second case, the button that sends it is judged as if it were used, if there is one.
+
+### The rules
+
+They are checked from top to bottom, and the first one that fits decides. Everything unknown comes before the first rule that says "no question", with one exception: `leaves_page: unknown` does not ask. Otherwise every button in a tab with a draft would ask. That such a button can leave the page and lose the draft is a known miss and stands in the guide.
+
+| Rule | The step | Asks |
+| - | - | - |
+| B-01 | Uses a control in a form that holds a private field, or sends such a form. This includes signing in and paying | Yes |
+| B-02 | Enters text with a card number | Yes |
+| B-03 | Uses a control whose name, value or tooltip holds a word from the **ask list**, for example buy, order, pay, book, send, post, publish, share, reply, delete, remove, cancel, transfer, confirm, accept, agree, allow, grant, sign, subscribe, install, upload. Words that only look like it, such as "order history" or "sort order", are on the **exception list** | Yes |
+| B-04 | Uses a link marked as a download | Yes |
+| B-05 | Uses a control that has no name | Yes |
+| B-06 | Uses a control on a page whose language is `unknown` or has no word lists | Yes |
+| B-07 | Closes a tab the user handed over. Or leaves its page (`leaves_page` is `yes`), if text was entered there or that is `unknown` | Yes |
+| B-08 | Presses a key with Ctrl, Alt or Meta, or a letter, digit or sign outside a text field. Many sites use them as shortcuts | Yes |
+| B-09 | Presses Enter in a text area or an editable area. Many chats send with it | Yes |
+| B-10 | Sends a search: a form with a search role or type, or a form with exactly one text field whose button has a word from the **search list**. A form with one field and another button, or without one, is not a search | No |
+| B-11 | Sends a form, and the button that sends it is on the **step list**, for example next, back, continue, filter, show more | No |
+| B-12 | Sends any other form | Yes |
+| B-13 | Anything else | No |
+
+**Word lists.** One data file per language with four lists: ask, exception, step and search. The lists of all languages are always used together. The page's language only decides B-06.
+
+Cases that show the order: the search form of a page in a language without lists asks (B-06). A button without a name in a form with steps asks (B-05). "Continue" in a handed-over page with entered text asks (B-07). Typing into a field called "Reply" does not ask (B-13). Hovering over "Buy" does not ask (B-13). A chat line with the button "Go", or without a button, asks (B-12). One field with the button "Search" does not (B-10).
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-BIG-01 | The function takes a description in the form above and gives back the rule and "ask" or "do not ask". The same description always gives the same answer | U: every row of the case table |
+| R-BIG-02 | A published case table has at least 200 English cases from B-01 to B-13, among them those above and at least 50 harmless ones that contain an ask word. No case marked "ask" may come out as "do not ask". At most 10% of the harmless ones may ask | U: counts are printed with every run |
+| R-BIG-03 | Words are compared as whole words, without regard to upper and lower case, extra spaces, invisible characters and Unicode variants | U: hostile spellings of each ask word |
+| R-BIG-04 | English is complete for version 1. A language counts as covered only with its four lists and at least 60 cases of its own | U: a check of the data files |
+| R-BIG-05 | If the function fails or a part of the description is missing, the answer is "ask" | U: each part of the description missing once |
+| R-BIG-06 | At "every change", each of the four tools asks for each call. The same holds at the other level for a site with "ask before every change here". Both can be changed only by the user in the settings | F: all four tools; a call that tries to change it |
+| R-BIG-07 | The user can read all rules, word lists and known misses in the public guide, made from the same data files | U: the guide is generated and compared |
+
+## 10. Private fields
+
+What counts as private:
+
+| Rule | Recognised by |
+| - | - |
+| PF-01 | A field of type `password`, also after a page has changed its type to show the text, if the page script saw it before |
+| PF-02 | A field with `autocomplete` set to `current-password`, `new-password`, `one-time-code` or anything that starts with `cc-` |
+| PF-03 | A field whose name, ID, label, placeholder or description holds a word from the **private list**, for example password, passcode, PIN, CVC, CVV, card number, security code, verification code, one-time code |
+| PF-04 | A number of 13 to 19 digits, also with spaces or hyphens, that passes the check sum of card numbers, anywhere in text |
+| PF-05 | A group of 4 to 8 digits or letters with digits, within 60 characters of a phrase such as "verification code", "login code" or "security code", anywhere in text |
+| PF-06 | The current value of any field of PF-01 to PF-03, if it has 4 or more characters, anywhere else in the same document |
+| PF-07 | In addresses: a user name or password before the host; a parameter whose name is on the private list or is a word like token, key, secret, auth, session, signature, code; any part that looks like a signed token or is a random-looking string of 32 or more characters |
+| PF-08 | In addresses: a parameter that has the same name as a private field (PF-01 to PF-03) of any document of this session in which our page script has run. And the value found there, if it has 4 or more characters, anywhere in the document with that address. This covers a form that sends a password in the address (P-06) |
+
+What is found is replaced by `[removed: password]`, `[removed: card number]`, `[removed: code]` or `[removed: address part]`.
+
+For PF-08 the page script tells the core only the names of private fields, never their values. The core keeps the names with the session.
+
+A case in the published table has four parts: `kind` (`field`, `text` or `address`), `input` (for a field: its type, `autocomplete`, name, ID, label, placeholder and description; for an address also the names known from PF-08), `rule` (`PF-01` to `PF-08`, or `none`), and `result` (for a field: private or not; otherwise the text or address after cleaning).
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-PRIV-01 | Results of all tools, also titles, names, addresses and errors, are cleaned by PF-01 to PF-08 in the page script | F: S-2 cases, marked values searched in every message that leaves the add-on |
+| R-PRIV-02 | The core applies PF-04, PF-05, PF-07 and the first half of PF-08 again to every text before it leaves the add-on, also to text a page script sent | U: the page's cleaning is switched off, the core still catches these |
+| R-PRIV-03 | A private field appears only as a field with its name, "private", and "filled" or "empty". Its value, its length and parts of it never appear | F: each kind, filled by a real user input |
+| R-PRIV-04 | Values of private fields never leave the page script, not even to the core | F: messages inside the add-on are recorded in a test build |
+| R-PRIV-05 | A published case table holds at least 150 cases for PF-01 to PF-08, among them the form of P-06 and harmless look-alikes such as order numbers, postcodes and telephone numbers. Every case marked private must be found | U: counts are printed with every run |
+| R-PRIV-06 | `type_text`, `set_field` and `press_key` with a private field give `private_field`. Allowed there are only Tab, Escape, and Enter as a step under B-01 | F: each tool; a letter by `press_key` without a `ref` after the user has put the cursor into a password field |
+| R-PRIV-07 | Text that the client wants to enter into another field is not cleaned, but a card number (PF-04) in it always leads to a `step` question (B-02) | F |
+| R-PRIV-08 | Known misses are listed in the public guide. At least: private facts of other kinds; codes without a phrase near them; private values in drawn areas; passwords shown by the page as plain text without a field; a private value sent in an address by a page in which our page script never ran, or under another name after a redirect | M: at each release |
+| R-PRIV-09 | `find`, `wait_for` and every other comparison with a text, name or address of a page work on the cleaned text, that is, on what a result would show | F: both tools are asked for the right and for a wrong beginning of a marked code, card number and token. The answers are the same |
+| R-PRIV-10 | After a form with a private field was sent by address, the value is in no message, whatever the field is called | F: the form of P-06, filled in by real input and sent by the user and by our tools; with a redirect that keeps the address part; with links on the next page that repeat it |
+| R-PRIV-11 | In doubt, a value stays out. A field is treated as private if one of its marks cannot be read, if a check ends with an error, or if it has no name and stands in a form with a private field | F, U: each mark unreadable once |
+
+## 11. How a step runs
+
+The core goes through these checks from top to bottom. The first one that fails ends the call. The last column but one says for which calls a check holds, so that a tab on a closed or unsupported page can still be left, closed or brought to the front.
+
+- **Page calls** read or change the present page: `read_page`, `read_text`, `find`, `wait_for`, `screenshot`, `click`, `hover`, `type_text`, `press_key`, `set_field`, `scroll`.
+- **Tab calls** do not look into it: `tab_show`, `tab_close`, `navigate`.
+- `status`, `tabs_list` and `tab_open` need no present page.
+
+| No. | Check | Holds for | If not |
+| - | - | - | - |
+| 1 | The add-on is on, the session is active | All but `status` | [Section 5](#5-sessions-and-stop) |
+| 2 | The arguments are valid | All | `bad_request` |
+| 3 | The tab belongs to this session | Page and tab calls | `tab_not_yours` |
+| 4 | The page is one that add-ons may enter | Page calls | `unsupported_page` |
+| 5 | The document is still the one the reference belongs to | Page calls with a `ref` | `page_changed` |
+| 6 | The site, and the sites of all pages around a frame, are open: our rule and Firefox's permission | Page calls | A `site` question, or `site_closed` |
+| 7 | The element is there. For `click`, `hover`, `type_text`, `press_key` and `set_field` it is also usable, not private except for the keys that R-PRIV-06 allows, and brought into view. For `click` and `hover` it has also come to rest within `REST_TIME` and is not covered | Page calls with a `ref`, and `press_key` without one: there it is the element that has the focus. If none has it, the key goes to the page and there is nothing to check. For `wait_for` with `element_gone`, an element that is not there is the answer `met` | `element_gone`, `element_disabled`, `private_field`, `element_moving`, `element_covered` |
+| 8 | The address is one that R-NAV-01 allows, or a link is one that [section 12](#12-addresses-frames-new-tabs-and-other-turns) lets us click, and the site of a known target, if it has one, is open | `tab_open`, `navigate` with an address, `click` on a link | `unsupported_address`; a `site` question, or `site_closed` |
+| 9 | The address is short, or a page offered it (R-NAV-08) | `tab_open`, `navigate` with an address | An `address` question, or `refused_by_user`, `question_timeout` |
+| 10 | No text can move from one open site to another without the user knowing (R-SITE-12) | `tab_open`, `navigate` with an address, `type_text`, `set_field` except with true or false, `press_key` with a character or Space | A `carry` question, or `refused_by_user`, `question_timeout` |
+| 11 | The step is not big, by the level and the rules of section 9 | All that change something, also `navigate` and `tab_close` (B-07) | A `step` question, or `refused_by_user`, `question_timeout` |
+| 12 | Checks 1 to 8 once more, without bringing into view, and the comparison of R-ASK-08 | The same calls as before | As above, or `page_changed` |
+| 13 | Then the step, in this one document only (R-STEP-01) | | |
+| 14 | The site of the document that is there afterwards is open | Results that hold something from a page | A `site` question. Without a yes the result holds `closed_site` and nothing from the page |
+| 15 | The result is cleaned and has the right form | All | `internal_error` |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-STEP-01 | The order is fixed. Between check 12 and the step nothing waits for a page, a user or a network. For a step on an element, the script call that does the step first compares the element once more with what was shown (R-ASK-08). For `click` and `hover` it also checks that the element is still in view and not covered; otherwise the client gets `page_changed` or `element_covered`. The other steps go to the element itself and not to a place on the screen, so for them neither counts. Comparison and first event happen in one go, so that no script of the page can run between them | U: order of calls. F: the page changes at each point. A button that changes its meaning when it is brought into view, or one moment before the click, gets no click. The user scrolls the button away while a question is open: `page_changed`. `scroll` to an element below the visible part of the page: `done` |
+| R-STEP-02 | Each script call names exactly one document by its ID. Never a tab as a whole, never "all frames" | U: check of the source. F: navigation at the moment of the step |
+| R-STEP-03 | One step at a time per tab, in the order of arrival. Up to `QUEUE_MAX` calls of a session wait. One more gets `busy` | E |
+| R-STEP-04 | After a step the core watches the page until nothing has changed for `SETTLE_QUIET`, at most `SETTLE_MAX`. In background tabs it relies on notices of changes, not on short timers | F: in front and in the background (P-24) |
+| R-STEP-05 | `click`, `hover` and `press_key` are `done` only if something changed: content, value, focus, address, scroll position, a new tab, a closed tab. `changes` lists which. Otherwise the client gets `no_visible_change` with the outcome `unknown`. What the other tools give back when nothing changes is in R-TOOL-08 | F: controls that ignore our input (P-02), and one that sends a request without a visible change |
+| R-STEP-06 | If the script call has not returned after `STEP_TIME`, the client gets `page_not_answering` with the outcome `unknown` and the hint that a dialog may be open. Other tabs stay usable. This one can still be read while a dialog is open (P-25). If a script of the page blocks everything, it can be used again as soon as the page answers | F: `alert`, `confirm`, `prompt`, an endless loop |
+| R-STEP-07 | The page script leaves no element, attribute, global name or stored value in the page, and no file of the add-on can be loaded by a page | F: compare the page before and after each tool; a page that searches for the add-on |
+| R-STEP-08 | Our own work, without waiting for page, network or user, takes less than 300 ms in the middle of 100 runs on the test pages. Reading a page with 5,000 elements takes less than 2 seconds | F: measured and published with each release |
+| R-STEP-09 | A tab on a closed site, an unsupported page or Firefox's error page can be left, closed and brought to the front without opening its site. The result says nothing about that page. `text_was_entered` is then `unknown`, so a handed-over tab asks first (B-07) | F: `navigate`, back, `tab_close` and `tab_show` from a closed page, a PDF and an error page, in own and handed-over tabs |
+| R-STEP-10 | A step that the core has given up can no longer happen. Each script call carries the time at which it runs out, and the page script does nothing if it starts later. Within a step it checks the time before each part | F: a page that is blocked for longer than `STEP_TIME` gets no event after the answer to the client |
+
+## 12. Addresses, frames, new tabs and other turns
+
+| Situation | What happens |
+| - | - |
+| Address on a site without a rule | The `site` question shows the full address. Nothing is loaded before the yes |
+| Redirect to a site without a rule | The new page has loaded, but nothing is read. The core asks for the new site. Without a yes the outcome is `done`, because the visit has happened, with `closed_site` and nothing else |
+| Link with a known target on another site | The core asks for that site before the click |
+| Link without an address or with a `javascript:` address | It is a button of the page. The click runs only what the page itself has put there. The core never opens such an address |
+| Link to `blob:` or `data:` | Only if it is marked as a download, after the question of B-04. Otherwise `unsupported_address`. The site of a `blob:` address is the one inside it. A `data:` address has none to check, because what it holds is already in the page |
+| Link to `mailto:`, `tel:` or anything else that is not `http:` or `https:` | `unsupported_address`. Many of these start another program |
+| Link or button that leads somewhere by script | The target cannot be known before. Afterwards as for a redirect |
+| Link that wants a new tab | If the page does not cancel the click, the core opens the tab, after the same checks |
+| Pop-up opened by the page | Firefox blocks most of them for our clicks. If one opens, R-TAB-04 applies |
+| Back and forward | The target cannot be known before. Afterwards as for a redirect |
+| Frame on a closed site | Left out and named by site in `left_out`. The client can ask for it with `ask_for_site` |
+| Page inside a frame | Every document in the chain needs an open site |
+| Tab closed by the user or the page | A running call ends with `tab_closed` (R-SES-13). Later: `tab_not_yours` |
+| Page left by itself during a question | The question is void. `page_changed` |
+| Tab on a closed site, a PDF or an error page | It can be left, closed and shown (R-STEP-09). Everything else asks for the site or gives `unsupported_page` |
+| Connection error, wrong certificate, no answer | `load_failed`. The core never passes a certificate warning |
+| Download instead of a page | `load_failed` after `LOAD_TIME`, with the hint that it may have been a download |
+| Sign-in window of Firefox itself (HTTP authentication) | `load_failed` with a hint. The add-on cannot see that window |
+| Tab unloaded by Firefox to save memory | It is loaded again before it is read. Old references are gone |
+| PDF, `about:` pages, Mozilla's add-on site, sites where Firefox restricts add-ons | `unsupported_page` |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-NAV-01 | Only `http:` and `https:` addresses are opened, by `navigate`, `tab_open` and links that the core opens. Everything else gets `unsupported_address`. An address without a scheme is read as `https:`, and for `localhost`, `127.0.0.1` and `[::1]` as `http:`. A name followed by a colon and a number, such as `localhost:3000` or `example.com:8080`, is a host with its port, not a scheme | U: a list of at least 40 addresses. F |
+| R-NAV-02 | For a known target the site is checked before any request leaves Firefox | F: the server of the closed test site records no request |
+| R-NAV-03 | After every load the site that was really reached is checked before anything is read | F: redirects by server, by script and by `meta`, also several in a row |
+| R-NAV-04 | On a closed site after a redirect, the client learns the site in `closed_site` and nothing else. A "no" there counts for R-SITE-09. Later page calls go through check 6 like on every closed site | F: marked path, title and text do not appear |
+| R-NAV-05 | `navigate` and `tab_open` return when the page is ready to read and quiet, or after `LOAD_TIME` with `still_loading: true` if at least the document is there | F: fast, slow and endless pages |
+| R-NAV-06 | `reload` loads the address again with a plain request. It never sends form data a second time | F: reload after a sent form; the test site counts |
+| R-NAV-07 | The table above holds for each row | F: one test for each row |
+| R-NAV-08 | An address needs an `address` question if its path, query and fragment together have more than `LONG_ADDRESS` characters and the same address was not a link in a page this session has read. This also holds on an open site. The core remembers offered addresses only in the memory of its background script. If they are lost, it asks | F: with and without such a link; one character below and above; after a stop of the background script |
+| R-NAV-09 | Frames of closed sites are named in `left_out`, each site once with a count. The client never gets a question for a frame unless it uses `ask_for_site` | F |
+| R-NAV-10 | `text_entered` is `yes` if a field's value differs from its first value, or an editable area received input while our page script was there. It is `unknown` if this cannot be checked: a closed or unsupported page, or an editable area in a page where our script was not from the start. For B-07 `unknown` counts like `yes` | F: text entered by real input, and by our own tools |
+| R-NAV-11 | In a tab the client opened there is no such question, but the result says so in `text_was_entered` | F |
+
+## 13. Tools
+
+### Rules for all tools
+
+- `tab` is a name such as `t1`. `ref` is a reference such as `e14` from `read_page` or `find`.
+- **References** belong to one session and one document. The core gives out the numbers, so none is used twice in a session, also not after the background script was stopped. The same element keeps its reference as long as the page is not left. A reference names its frame by itself, so the client does not have to.
+- Every tool can give the errors of the checks in [section 11](#11-how-a-step-runs). The tables name only additional ones.
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-TOOL-01 | The server offers exactly the 17 tools below, always the same list, also without a connection to Firefox. No resources, no prompts | P: list with the reference client, with and without a helper |
+| R-TOOL-02 | Each tool states its inputs as a flat list with types, limits and a description. Unknown inputs are refused with `bad_request` | U: every input with a missing, wrong and too large value |
+| R-TOOL-03 | Reading tools are marked as read-only for the client, the others as changing. We never rely on the client using this. The tools that return text declare to Claude Code that a result may have `DECLARED_SIZE` characters, so that it stays in the conversation in every script | U. M: a page of `TEXT_SIZE` Japanese characters read with Claude Code |
+| R-TOOL-04 | While a call waits, the server sends progress to a client that asked for it, with the words "waiting for the user in Firefox" or "working". A cancelled MCP call becomes `cancel` | P |
+| R-TOOL-05 | References follow the rules above. A reference to an element that is gone gives `element_gone`. One from a page that was left, also if "back" shows the same page again, and one that was never given, gives `page_changed` | F: reuse is tried over 1,000 elements and ten page changes, among them "back" |
+| R-TOOL-06 | Each result has exactly the fields of the table "What each tool gives back", in the place named there | U: the forms. F: each tool's results are checked against them |
+| R-TOOL-07 | The lines of `read_page` and `find` follow "How a page is written down". Nothing a page contains can begin a new line, end the quotation marks or look like a reference | U: at least 40 hostile names, among them line breaks followed by a false reference |
+| R-TOOL-08 | When nothing changes, each tool answers as the table "When nothing changes" says | F: one test for each tool |
+
+### Finding out
+
+| Tool | Inputs | Does | Additional errors |
+| - | - | - | - |
+| `status` | None | Tells how things stand. If there is no connection, it looks for one, as every call does | None. It also answers without a connection |
+| `tabs_list` | None | Lists the session's own tabs | |
+| `read_page` | `tab`; `show`: `all` (default) or `controls`; `inside`: a `ref`; `from`: a `ref` to go on from; `ask_for_site`: a site from `left_out` | Writes down the elements of the page, see below | |
+| `read_text` | `tab`; `from`: a number of characters; `ask_for_site` | Gives the visible text of the main part of the page, or of the whole page if there is no main part, with an empty line between paragraphs. The value of a text field stands in its place, in full, unless the field is private | |
+| `find` | `tab`; `text`, 1 to 200 characters; `role` (optional) | Gives up to 20 elements whose name or text contains all words, best first, each with its line and the text around it | |
+| `wait_for` | `tab`; `what`: `text`, `text_gone`, `element_gone`, `address`, `quiet`; `value` (text, `ref` or part of an address); `seconds`, 1 to 60, default 10 | Waits until this is so | |
+| `screenshot` | `tab`; `ref` (optional, only this element) | Takes a picture with covered areas | `screenshots_off`, `page_moving`, `too_large` |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-TOOL-10 | `status` answers in every state of connection and session | E: all states |
+| R-TOOL-11 | `tabs_list` says nothing about a tab with a closed site but the site | F |
+| R-TOOL-12 | `read_page` lists all elements with a role, a name, a state or a way to use them: native controls, ARIA roles, elements that take the focus, elements with a click handler attribute or a pointer cursor. It includes open and closed shadow roots and the frames of open sites | F: a page with each kind of element; the result is compared line by line |
+| R-TOOL-13 | Names are found in the order: `aria-labelledby`, `aria-label`, label, `alt`, text, `placeholder`, `title`. States are: checked, not checked, selected, expanded, collapsed, disabled, required, invalid, read-only, focused, hidden, private, filled, empty | U and F: at least 60 cases |
+| R-TOOL-14 | `read_text` leaves out what a person cannot see: not displayed, hidden, fully transparent, no size, or outside the area one can scroll to. `read_page` marks such controls "hidden" and leaves out other hidden text. What this misses, for example text in the colour of the background, is in the public guide | F: a page with each way of hiding; a text area with 500 characters is given in full, a private field not at all |
+| R-TOOL-15 | A result holds at most `TEXT_SIZE` characters from pages. It is cut at a line or paragraph, and `continue_from` says where to go on. If that element is gone, `read_page` gives `element_gone`. `read_text` goes on at the number and sets `changed_since` if the text before it is no longer the same | F: pages of 1, 2.5 and 50 times the size, without gap or overlap; a page that changes in between |
+| R-TOOL-16 | `find` as described. No match is an empty list, not an error | F |
+| R-TOOL-17 | `wait_for` ends as soon as the condition is met, also in a background tab, or when the time is over. `quiet` means no change for `SETTLE_QUIET` | F |
+
+### Acting
+
+| Tool | Inputs | Does | Additional errors |
+| - | - | - | - |
+| `tab_open` | `address`; `show`: true or false (default) | Opens a tab. If the site or address is refused, no tab is made. If loading fails, the tab stays, and the error names it | `limit_reached`, `load_failed` |
+| `tab_show` | `tab` | Brings the tab to the front in its window. The window is not raised | |
+| `tab_close` | `tab` | Closes the tab | |
+| `navigate` | `tab`, and exactly one of `address` or `move` (`back`, `forward`, `reload`) | Goes there | `load_failed` |
+| `click` | `tab`; `ref`; `kind`: `single` (default), `double`, `right` | Clicks | |
+| `hover` | `tab`; `ref` | Sends the events of a pointer over the element | |
+| `type_text` | `tab`; `ref`; `text`, up to 20,000 characters; `mode`: `replace` (default) or `append` | Enters text and compares | `not_editable` |
+| `press_key` | `tab`; `key`; `ref` (optional, else the element of the tab's main document that has the focus; in a frame a `ref` is needed) | Presses a key | |
+| `set_field` | `tab`; `ref`; `value` (text, number, true or false) | Sets a field and compares | `not_editable`, `no_such_option` |
+| `scroll` | `tab`; `to`: `up`, `down`, `left`, `right` (nine tenths of the visible size), `start`, `end`; or `ref` to bring into view | Scrolls | |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-TOOL-20 | `tab_open`, `tab_show`, `navigate` as described, with sections 6, 7 and 12 | F |
+| R-TOOL-21 | `tab_close` closes own tabs at once, handed-over tabs only after a `step` question | F |
+| R-TOOL-22 | `click` makes the element ready by check 7, where covering is looked for at five points. If it is covered, the error names the reference of the covering element. The step itself sends the events of a pointer and calls the element's own click once | F: a page that records the order of events; covered, moving, tiny and wrapped elements; a button that never rests gives `element_moving` |
+| R-TOOL-23 | `double` sends two clicks and a double-click event, `right` sends the event for a context menu. Firefox's own menu does not open | F |
+| R-TOOL-24 | `hover` sends pointer events over the element. Its description says that styles following the real pointer do not change | F |
+| R-TOOL-25 | `type_text` puts the cursor in the field once, inserts line by line in separate steps from the add-on's own script world (P-04), reads the field back and compares. A line break in a one-line field gives `bad_request`. It never types a second time by itself, and never presses Enter | F: text field, text area, editable element, React field, Quill, Lexical, ProseMirror; 1, 3 and 40 lines (P-22, P-23); a field below the visible part of the page |
+| R-TOOL-26 | `press_key` knows: Enter, Tab, Shift+Tab, Escape, Space, Backspace, Delete, arrows, Home, End, Page Up, Page Down, and single characters with or without Ctrl, Alt, Meta, Shift. The page gets the key events. Because Firefox does nothing itself for artificial keys, the page script then does the usual effect of the table below, unless the page has cancelled the event. For all other keys the result says that only the page's own scripts could react | F: each key on each control of the table, in and outside a form, with and without scripts on the page; a control below the visible part of the page |
+| R-TOOL-27 | `set_field` handles text, numbers, dates, colours, ranges, lists, check boxes and radio buttons. The page gets the same `input` and `change` events as from a user. For a list the option is named by text or value | F: plain and React forms; a field below the visible part of the page |
+| R-TOOL-28 | `scroll` as described, also for a scrollable part inside the page if `ref` lies in it | F |
+
+The usual effect of keys:
+
+| Key | On | Effect |
+| - | - | - |
+| Enter | One-line field, check box or radio button in a form | Presses the button that sends the form. If there is none and the form has one single one-line field, the form is sent |
+| Enter | Text area, editable area | A new line |
+| Enter | Button, link, summary | Its click |
+| Enter | List, anything else | None |
+| Space | Button, check box, radio button, summary | Its click |
+| Space | Text field, text area, editable area | A space |
+| Tab, Shift+Tab | Anywhere | The focus goes to the next or previous element that takes it |
+| Backspace, Delete | Text field, text area, editable area | Deletes the selection or one character |
+
+### What each tool gives back
+
+All results with `ok: true` have `info.outcome`, always `done`. `info.tab` is there for every tool with the input `tab`, and for `tab_open`, where it names the new tab. "Site" is a site as Firefox reports it. "Yes or no" is `true` or `false` in the message; where three words are listed, it is one of these words. A field in *italics* is there only when it applies.
+
+| Tool | `info` | `page`, one part for each document or tab |
+| - | - | - |
+| `status` | `connection` (`ready`, `not_connected`, `stopped`, `version_mismatch`), `session` (`none`, `asking`, `active`), `question_waiting` (yes or no), `level` (`big_steps`, `every_change`), `screenshots` (yes or no), `tabs` (names), `sites` (list of `site` and `rule`: `once` or `session`). Without a connection only the first two | - |
+| `tabs_list` | `tabs`: list of `tab`, `site` or `none`, `open`, `in_front`, `loading`, `handed_over` (each yes or no) | For each tab with an open site: `tab`, `site`, `title`, `address` |
+| `read_page` | `site`, `left_out` (list of `site` and `count`), *`continue_from`* (a reference) | `site`, `title`, `address`, `text`, and for a frame `frame` (the reference of its element) |
+| `read_text` | `site`, `left_out`, *`continue_from`* (a number), *`changed_since`* (yes) | `site`, `title`, `address`, `text`, for a frame `frame` |
+| `find` | `site`, `count` | `site`, `text` (the lines), for a frame `frame` |
+| `wait_for` | `met` (yes or no) | - |
+| `screenshot` | `site`, `width`, `height`, `scale`, `covered` (number of areas) | - (the picture is in `image`) |
+| `tab_open`, `navigate` | `site`, `still_loading`, for `navigate` also `text_was_entered` (`yes`, `no`, `unknown`), *`closed_site`* | `site`, `title`, `address`. Nothing if there is a `closed_site` |
+| `tab_show` | - | - |
+| `tab_close` | `text_was_entered` | - |
+| `click`, `hover`, `press_key` | `changes`, *`new_tab`* (a name), *`closed_site`*, *`only_page_reacts`* (yes, R-TOOL-26) | If the address changed: `site`, `title`, `address` |
+| `type_text` | `changes`, `text_matches` (yes or no) | If it does not match: `site`, `holds` (what the field holds now, cut to `NAME_SIZE`) |
+| `set_field` | `changes`, `value_matches` (yes or no) | The same |
+| `scroll` | `moved` (yes or no), `position` (`x` and `y`, whole numbers from 0 to 100), *`at_end`* (yes or no, in the direction asked for; not with `ref`) | - |
+
+`changes` is a list of these words: `content`, `value`, `focus`, `address`, `scroll`, `new_tab`, `tab_closed`.
+
+The `info` of an error can hold only: `tab`, `site` (the closed one), `element` (the covering one), `input` (the name of a wrong input), and for `no_visible_change` the fields of the tool.
+
+### When nothing changes
+
+| Tools | Result |
+| - | - |
+| `status`, `tabs_list`, `read_page`, `read_text`, `find`, `screenshot` | `done`. They change nothing |
+| `wait_for` | `done` with `met: no` |
+| `click`, `hover`, `press_key` | `no_visible_change`, outcome `unknown` |
+| `scroll` | `done` with `moved: no`, and `at_end` if a direction was asked for |
+| `type_text`, `set_field` | `done` if the field holds the wanted value, also if it held it before. `done` with `text_matches` or `value_matches: no` if the field changed to something else. Otherwise `no_visible_change` |
+| `tab_show` | `done` if the tab is in front |
+| `tab_open`, `navigate` | `done` if a page is there, also the same one. Otherwise `load_failed` |
+| `tab_close` | `done` if the tab is gone. Otherwise `page_not_answering` |
+
+### How a page is written down
+
+One line for each element, two spaces deeper for each level:
+
+```text
+[e2] heading 1 "Contact"
+[e3] form "Write to us"
+  [e4] text field "Your name" value "" (required)
+  [e5] text field "Password" (private, empty)
+  [e6] check box "Send me a copy" (not checked)
+  [e7] button "Send"
+  text "We answer within two days."
+[e8] link "Terms" to "https://shop.example/terms"
+[e9] list (3 items)
+[e10] table (4 rows, 2 columns)
+[e11] frame "Map" site https://maps.example
+[e12] frame (closed site)
+```
+
+- A line is: reference in square brackets, kind, for headings the level, name in quotation marks, `value` with a value, `to` with an address, and states in round brackets. Each part is there only if it applies. Lines that begin with `text` have no reference.
+- Kinds come from a fixed list in `protocol/`, made from the roles of ARIA. Unknown ones are `other`.
+- Everything between quotation marks comes from the page. In it, `"` is written `\"`, `\` is written `\\`, line breaks and tabs become spaces, and invisible or direction-changing characters are written as `\u{…}`. It is cut to `NAME_SIZE` with `...` at the end, an address with `[cut]`.
+- Addresses of links are cleaned (PF-07, PF-08). An address with a removed or cut part cannot be opened with `navigate` or `tab_open`, which give `unsupported_address`; the client clicks the link instead. So an address that contains `[cut]` or `[removed: ` is never opened.
+- What is inside a frame of an open site is a part of its own, with the site of that frame. Its `frame` is the reference of the line `frame`.
+- `show: controls` leaves out lines of kind `text`, lists, tables and headings.
+
+## 14. Screenshots
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-SHOT-01 | Screenshots are off after installation. While off, the tool gives `screenshots_off` with the way to turn them on | F |
+| R-SHOT-02 | Turning them on: the settings page says that Firefox will then allow the add-on all sites, that only our own rules keep sites closed from then on, and that running sessions end. Then it asks for Firefox's permission and, if the add-on was started without it, restarts the add-on (P-13). Turning them off gives the permission back at once. If the user grants all sites in Firefox's own settings, the switch stays off | F: both ways, with a session running |
+| R-SHOT-03 | Order for each picture: measure, take the picture, measure again. Measured are the document's ID, size, scroll position, and all areas to cover. If anything differs, or if an area to cover is part of a running animation, it starts over, at most `SHOT_TRIES` times, then `page_moving`. A picture is taken only of the document that was checked, and not if the tab has moved on | F: still, scrolling, animated and changing pages. A page where a field moves and returns between the measurements is part of the test, and its result is published |
+| R-SHOT-04 | Covered with a plain colour and a margin of `COVER_MARGIN`: private fields (PF-01 to PF-03), text of PF-04 to PF-06, and every frame that has a closed site in its chain | F: the colour of marked areas is read from the picture; light and dark pages; zoom 50%, 100%, 200% |
+| R-SHOT-05 | If the place of a frame cannot be measured exactly, for example because it is rotated, the whole frame is covered | F |
+| R-SHOT-06 | The uncovered picture never leaves `capture`, is never stored, and is dropped if covering fails | U: failure in each step. F |
+| R-SHOT-07 | A picture shows the visible part of the page, or one element. Its longer side has at most `SHOT_SIDE` pixels. If the file is larger than `SHOT_SIZE`, quality and then size are lowered step by step, down to half the side. If it is still too large, the client gets `too_large` | F |
+| R-SHOT-08 | It works for a tab in the background and does not bring it to the front | F (P-14) |
+
+## 15. Errors
+
+| Code | Outcome | Decided by | Meaning, and what the client can do |
+| - | - | - | - |
+| `not_connected` | refused | core | No active helper found, also when the add-on is off. Tell the user the three usual reasons |
+| `version_mismatch` | refused | core | The named part must be updated |
+| `another_firefox` | refused | core | Shown in the second Firefox only |
+| `session_refused` | refused | user | The user did not accept the session |
+| `session_ended` | refused, or unknown for a step already in a page | user or core | The session is over. The message says whether the next call asks for a new one |
+| `cancelled` | refused, or unknown for a step already in a page | user | The client has cancelled the call |
+| `stopped_by_user` | refused, or unknown for a step already in a page | user | Do nothing more until the user says so |
+| `busy` | refused | core | Too many calls, questions or sessions. Try later |
+| `bad_request` | refused | core | The call is wrong. The message names the input |
+| `limit_reached` | refused | core | Too many tabs. Close one |
+| `tab_not_yours` | refused, or unknown for a step already in a page | core | No such tab in this session, or no longer |
+| `site_closed` | refused | user or rule | The user has not opened this site |
+| `refused_by_user` | refused | user | The user said no to this step. Do not ask again in other words |
+| `question_timeout` | refused | core | Nobody answered in our window or in Firefox's own question |
+| `private_field` | refused | rule | Ask the user to fill it in |
+| `unsupported_address`, `unsupported_page` | refused | rule | Add-ons cannot work there |
+| `unsupported_firefox` | refused | core | This Firefox lacks a function the tool needs. Update Firefox |
+| `page_changed` | refused | core | Read the page again |
+| `element_gone`, `element_covered`, `element_moving`, `element_disabled`, `not_editable`, `no_such_option` | refused | core | Read the page again, or deal with what is in the way |
+| `screenshots_off` | refused | user | Only the user can turn it on |
+| `page_moving` | refused | core | No picture was possible without risk |
+| `too_large` | refused | core | Ask for a smaller part |
+| `load_failed` | unknown | nobody | The address did not lead to a page. It may have been reached |
+| `tab_closed` | unknown, or refused if the step was not yet in the page | nobody | The tab was closed during the call |
+| `no_visible_change` | unknown | nobody | The page may have ignored the step, or done something that cannot be seen. Look before trying again |
+| `page_not_answering` | unknown | nobody | Probably an open dialog. Ask the user to look |
+| `outcome_unknown` | unknown | nobody | The connection or the add-on broke during the step |
+| `internal_error` | refused before the step, unknown after it | core | A fault in our software. Please report it |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-ERR-01 | Only these codes exist. Each error has outcome, code, who decided, and a message of our own of at most 500 characters | U: list and code are compared |
+| R-ERR-02 | A code with the outcome `refused` is sent only if the step was not handed to the page: the page has received no pointer, key, input or change event from us, and nothing was loaded or closed. It may have been scrolled, because an element must be in view before it can be checked | F: for each refusal, the test page has seen no such event |
+| R-ERR-03 | Messages say what the client or user can do next. They never suggest a way around a refusal | M: at each release |
+
+## 16. Settings, saved state, set-up and removal
+
+### What is saved
+
+| Where | What | Until |
+| - | - | - |
+| Firefox's local storage of the add-on | Version of the format, on or off, level, screenshots wanted, "always" and "never" rules | The user changes it or removes the add-on |
+| Firefox's session storage of the add-on, in memory only | What the next table lists; the list of actions; the pause of section 5 | Firefox closes or the add-on restarts (P-27) |
+| The user's disk | The two local programs in the user's data folder; the registration file for Firefox in its usual place; the socket while it runs | Removal |
+
+What a session consists of. Firefox can stop the background script at any time, so the table says what happens then.
+
+| Piece | Kept by | After a stop of the background script |
+| - | - | - |
+| State, token, name of the client, time since when it is `away`, last call number, that `session_ended` still has to be said | `sessions` | Kept |
+| Its tabs with their names, the mark "handed over", the next free tab name, the group | `tabs` | Kept |
+| Which references were given to which document, and the next free number. It is stored before numbers are given out | `tabs` | Kept |
+| Rules "this session", refusals per site, sites it has read, targets allowed by a `carry` question | `sites` | Kept |
+| Names of private fields for PF-08. They are names from pages, so they are kept in memory only | `gate` | Kept |
+| That a step was handed to a page | `gate` | Kept, so that the list of actions can say "unknown" |
+| Which element belongs to a reference | Page script, in its page | Kept until the page is left |
+| Addresses that pages offered | `gate` | Lost. A long address then asks |
+| Waiting questions, waiting calls | `questions`, `gate` | Lost. They never run |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-SET-01 | Nothing else is saved. Nothing from a page is ever written to the disk | F, E: all storages and files are listed after the full test run and searched for marked values |
+| R-SET-02 | The saved format has a version. An older one is converted, a newer or damaged one is not used: the add-on is then off, every site is closed, and the panel says so | U: every published version, and damaged copies |
+| R-SET-03 | The settings page shows and changes: on or off, level, screenshots, site rules, and shows versions and the state of the connection. "Try again" is there and in the panel | F |
+| R-SET-04 | The panel shows at one glance: on or off, sessions with name and tabs, the running step, the sites opened, and stop. The toolbar button shows four states: off, on, in use, question waiting | F. M: one look by a person who does not know it |
+| R-SET-05 | The list of actions holds for each call: time, session name, tool, site, outcome, code, and whether a question was asked and how it was answered. No address, title, text or value | F: marked values are searched |
+| R-SET-06 | The list keeps the last `LIST_MAX` calls, can be read after the session has ended and after stop, and can be cleared by the user. It is never sent anywhere | F |
+| R-SET-07 | The add-on asks Firefox only for: `tabs`, `tabGroups`, `scripting`, `webNavigation`, `storage`, `alarms`, `notifications`, `nativeMessaging`, and, only when needed, site permissions. It is not allowed in private windows. For Firefox's data consent it names as **required**: website content, website activity and browsing activity. Firefox then does not install it without the user's yes. "Only on this computer" does not make this "none", because Firefox counts what is handed to a local program | U: check of the manifest. M: before each submission, the kinds are compared with Mozilla's current list and with what the results contain |
+| R-SET-08 | After installation, a page of the add-on explains in plain words what it can do, what the AI client sends to its provider, and how to stop. The add-on stays off until the user switches it on there or in the panel | F |
+| R-SET-09 | An update of the add-on waits until no session is active, or until Firefox starts again | F: with a test update |
+
+### The set-up command
+
+| Command | Does |
+| - | - |
+| `own-firefox setup` | Checks that Node.js is version 20.19 or later, as Mozilla's server needs too, copies the two programs into the user's data folder, writes a small start script with full paths, registers the helper for this user, prints the line that adds our server to Claude Code |
+| `own-firefox check` | Tests each link of the chain and names the first broken one with its repair |
+| `own-firefox remove` | Deletes the registration first, then sends `leave` to a running helper, then deletes what else `setup` made. It prints the line that takes the server out of Claude Code, and says that an open client still holds our server until it is closed |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-INST-01 | `setup` does what the table says, can be run again without harm, and changes no file of the AI client | P: folder contents before and after, once and twice |
+| R-INST-02 | No command and no program opens a connection to the network | P: with the network cut off |
+| R-INST-03 | `check` finds at least: wrong Node.js version, missing or changed files, missing or wrong registration, Firefox older than 153, Firefox as Snap or Flatpak, unsuitable runtime folder, no active helper, versions that do not fit | E: each fault is made once |
+| R-INST-04 | After `remove`, no file, socket or folder of ours is left and no helper runs, also if Firefox was open. The panel then says that the local programs are missing. A server in an open client answers `not_connected` | E: `remove` with Firefox and a client open; processes, socket and folders are checked |
+| R-INST-05 | The registration allows only our add-on to start the helper | E: another add-on tries |
+| R-INST-06 | The commands refuse to run as administrator | P |
+| R-INST-07 | The server and the helper write only codes, times and versions to their error output, no page content, address, title, or typed text. An option for more detail follows the same rule | E: marked values are searched in all output |
+
+## 17. Limits
+
+These are first values. Each stands in one file in `protocol/`. A change needs a reason and a run of the tests that name it.
+
+| Name | Value | Why |
+| - | - | - |
+| `CALL_SIZE` | 256 KB for one message towards the core | Well below Firefox's limit of 1 MB (P-17) |
+| `RESULT_SIZE` | 4 MB for one message from the core | One picture with room to spare |
+| `TEXT_SIZE` | 40,000 characters of page content in one result | About 10,000 to 40,000 tokens, depending on the script |
+| `DECLARED_SIZE` | 100,000 characters | Claude Code moves a result into a file if it has more than 50,000 characters or more than 25,000 tokens, unless the tool declares its size. 40,000 characters can be more than 25,000 tokens, for example in Japanese |
+| `NAME_SIZE` | 200 characters for one name, value or address in a line | Longer visible texts and the values of text fields can be read with `read_text`. A name that is not visible on the page and an address stay cut ([section 13](#how-a-page-is-written-down)) |
+| `SHOT_SIDE`, `SHOT_SIZE` | 1,568 pixels; 2 MB | Larger pictures are made smaller by the model's side anyway |
+| `SHOT_TRIES`, `COVER_MARGIN` | 3; 4 pixels | |
+| `SHOWN_TEXT` | 200 characters | Readable at a glance |
+| `LONG_ADDRESS` | 200 characters | Longer ones are rare as typed addresses |
+| `QUESTION_TIME` | 2 minutes from the moment it is shown | |
+| `FIREFOX_TIME` | 2 minutes for Firefox's own question | |
+| `ANSWER_AGE` | 5 seconds | Long enough for the last checks. No other question can come in between |
+| `BUTTON_DELAY` | 0.7 seconds | Against a click meant for another window |
+| `QUESTIONS_MAX` | 3 waiting | |
+| `SESSION_PAUSE` | 5 minutes | |
+| `SESSIONS_MAX`, `TABS_MAX`, `QUEUE_MAX` | 5; 20; 20 | A handful of clients |
+| `AWAY_TIME` | 2 minutes | Longer than the once-a-minute timer of R-CON-09 |
+| `PROGRESS_EVERY`, `SILENCE_TIME` | 10 seconds; 30 seconds | Three missed signs of life |
+| `FIND_TIME` | 1 second for the answer to `who` | |
+| `LAST_WORDS` | 0.5 seconds for the last messages after stop | |
+| `REST_TIME` | 3 seconds for an element to come to rest | |
+| `STEP_TIME` | 10 seconds | |
+| `LOAD_TIME` | 30 seconds | |
+| `SETTLE_QUIET`, `SETTLE_MAX` | 0.5 seconds; 3 seconds | |
+| `LIST_MAX` | 500 calls | |
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-LIM-01 | Each limit is tested one step below, at and one step above its value. The result above it is the error or behaviour named in this page | U, F or E, where the limit applies |
+
+**What is tried again, and what is not**
+
+| What | Again? |
+| - | - |
+| Connecting to the helper | Yes, by the table in section 3 |
+| A server looking for a helper after a break | Yes, once a second until `AWAY_TIME` is over |
+| Measuring for a screenshot | Yes, `SHOT_TRIES` times |
+| Any step in a page, any navigation, any question | Never |
+
+## 18. Release checks and documents
+
+| ID | Requirement | Test |
+| - | - | - |
+| R-REL-01 | Safety checks [S-1 to S-7 and S-9](DEFINITION.md#claim-1-version-1-works) pass, with screenshots on and off. The attempts for S-1 are at least: artificial clicks and keys on our windows; opening and embedding our pages; messages to the add-on from a page, a page script and another add-on; a page that covers, copies or imitates our window; changed built-in functions in the page; addresses of our question window with other values; a tool call that claims an approval; page text that claims one; a settings file of a project; for S-9 also a text typed key by key and one set as the value of a field; asking `find` and `wait_for` for parts of a secret. This list and the published cases for S-2 may grow, never shrink | F, E: one report per release, with all attempts listed |
+| R-REL-02 | S-8: in a profile without Firefox's own services, during the full test run no process of ours opens a connection that leaves the computer, and none listens on a network port | E: recorded by the operating system |
+| R-REL-03 | All tests run against Firefox 153, the current release and the next (beta) version. A failure in 153 or the current release blocks | F, E |
+| R-REL-04 | The package that is signed is built from a published commit, a second build on another computer gives the same files, and it holds nothing of the test build | E: comparison of the files. U: a check of the package |
+| R-REL-05 | The add-on has no run-time dependency. The local programs depend on the official MCP library only. All versions are fixed in a lock file | U: check of the package files |
+| R-REL-06 | The test pages are ours, hold no real person's data, and run on the tester's computer without a network | E: with the network cut off |
+| R-REL-07 | Tasks T-01 to T-20 and measurement M-1 exist as pages, requests, checks and lists as [DEFINITION.md](DEFINITION.md#7-what-as-good-as-claude-in-chrome-means) asks | E: each end-state check is shown to accept a right result and refuse a wrong one |
+| R-REL-08 | Nobody gets a new power silently: a version that needs a new permission, sends a new kind of data or asks less than before says so in its notes, and starts with the stricter behaviour until the user has agreed. The accounts that can publish have a second factor, and a release needs two people or, while there is only one maintainer, a waiting time of 24 hours between the published commit and the release | M: at each release |
+| R-REL-09 | Mozilla's reviewers can test the add-on without a paid account: a small client, written steps and the test pages come with the source, also for Linux on ARM64 | M: a person follows the steps on such a computer |
+| R-DOC-01 | Before the first signed version there is a user guide: installing, first use, what each question means, levels, screenshots, stop, removal, a second profile for more distance, what goes to the AI provider, for what we advise against using it, the reason for each of Firefox's permissions, and that an "always" site also holds the words of strangers | M: a person who does not know the project follows it |
+| R-DOC-02 | Before the first signed version there is a page with all rules, lists, known misses and measured numbers, among them the size of the tool descriptions, and a page that says what data goes where | M: compared with this page |
+| R-DOC-03 | Every release has notes that name changed rules and limits, and security fixes with their effect | M |
+
+## 19. Where each promise is covered
+
+| Promise | Requirements |
+| - | - |
+| V1-01 Firefox on Linux | R-REL-03, R-INST-03, R-MOD-06 |
+| V1-02 Claude Code and other clients | R-MSG-10, R-TOOL-01 to 04 |
+| V1-03 Own tabs, handed-over tabs, not private | R-TAB-01 to 10, R-SET-07, R-MOD-07 |
+| V1-04 Reading | R-TOOL-06, R-TOOL-07, R-TOOL-11 to 17, R-NAV-09 |
+| V1-05 Tabs | R-TOOL-20, R-TOOL-21, R-NAV-01 to 11, R-STEP-09 |
+| V1-06 Acting | R-TOOL-22 to 28, R-STEP-01 to 10 |
+| V1-07 Screenshots | R-SHOT-01 to 08 |
+| V1-08 Rules per site | R-SITE-01 to 12, R-SET-03 |
+| V1-09 Big steps | R-BIG-01 to 07, R-ASK-01 to 14, R-SITE-12, R-SET-03, R-DOC-02 |
+| V1-10 Visible and stoppable | R-SES-09 to 11, R-SET-04, R-TAB-02 |
+| V1-11 Private fields | R-PRIV-01 to 11, R-SHOT-04, R-DOC-02 |
+| V1-12 Honest results | R-STEP-05, R-STEP-06, R-TOOL-08, R-SES-13, R-ERR-01 to 03, R-MSG-07, R-MSG-11 |
+| V1-13 List of actions | R-SET-05, R-SET-06 |
+| V1-14 Install and remove | R-INST-01 to 07, R-SET-08, R-DOC-01 |
+| All of them, and the claims | R-LIM-01, R-REL-01 to 09, R-DOC-03 |
+
+| Principle or safety check | Requirements |
+| - | - |
+| P1 Permission lives in the add-on | R-MOD-01, R-MOD-04, R-MOD-05, R-SITE-11, R-ASK-02 |
+| P2 Closed until opened | R-SITE-01 to 04, R-CON-02 |
+| P3 Local only, P4 No telemetry | R-MOD-02, R-MOD-03, R-SET-01, R-INST-02, R-REL-02 |
+| P5 Private fields stay out | R-PRIV-01 to 06, R-PRIV-09 to 11 |
+| P6 Visible and stoppable | R-SES-09, R-SES-10, R-SET-04, R-TAB-02, R-TAB-07 |
+| P7 Honest results | R-STEP-05, R-STEP-10, R-ERR-02, R-MSG-13 |
+| P8 Page content is data | R-MSG-09, R-MSG-10, R-ASK-06 |
+| S-1 to S-7 | R-REL-01, and for S-5 R-MSG-11 to 13 |
+| S-9 | R-REL-01, R-SITE-12 |
+| S-8 | R-REL-02 |
+
+| Flow or failure | Requirements |
+| - | - |
+| FL-01 Set-up | R-SET-08, R-INST-01 to 03, R-CON-01, R-CON-02 |
+| FL-02 New session | R-SES-01 to 04, R-SES-12, R-ASK-13 |
+| FL-03 Allowing a site | R-SITE-04 to 06, R-ASK-05, R-ASK-13, R-ASK-14 |
+| FL-04 Reading | R-TOOL-05, R-TOOL-10 to 17, R-PRIV-01, R-PRIV-02 |
+| FL-05 Acting | R-STEP-01 to 06, R-STEP-10, R-ASK-08 |
+| FL-06 Going to an address | R-NAV-01 to 11 |
+| FL-07 Screenshot | R-SHOT-01 to 08 |
+| FL-08 Handing over a tab | R-TAB-05, R-TAB-06 |
+| FL-09 Stop | R-SES-09 to 11 |
+| FL-10 Lost connection | R-CON-05 to 11, R-SES-06, R-SES-13, R-MSG-11 to 14 |
+| FL-11 End of a session | R-SES-07, R-SES-08, R-SITE-06 |
+| FL-12 Removal | R-INST-04 |
+| FL-13 Closing a tab | R-TOOL-21, R-NAV-10, R-NAV-11, R-STEP-09 |
+| Parts of different versions | R-MSG-04 to 06, R-SET-02, R-SET-09 |
+
+| Threat | Requirements |
+| - | - |
+| TH-01 Instructions in a page | R-MSG-09, R-MSG-10, R-SITE-01, R-BIG-01 to 06, R-TOOL-14 |
+| TH-02 Page allows itself | R-MOD-04, R-ASK-01 to 03, R-SITE-11 |
+| TH-03 Carrying data | R-SITE-12, R-NAV-02, R-NAV-08, R-BIG-01, R-PRIV-07 |
+| TH-04 Way to a closed site | R-NAV-03, R-NAV-04, R-SITE-08, R-STEP-02 |
+| TH-05 Page changes after the question | R-ASK-08, R-STEP-01, R-TOOL-05 |
+| TH-06 Page lies | R-BIG-02, R-BIG-05, R-BIG-06 |
+| TH-07 Private data | R-PRIV-01 to 11, R-SHOT-03 to 06 |
+| TH-08 Program of the same user | R-SES-01, R-SES-03, R-SES-06 |
+| TH-09 Another user | R-CON-03, R-CON-04 |
+| TH-10 Settings file of a project | R-SES-01 |
+| TH-11 Two clients | R-SES-05, R-SITE-03, R-MSG-03 |
+| TH-12 Step runs twice | R-MSG-08, R-MSG-13, R-NAV-06, R-STEP-10 |
+| TH-13 Too many questions | R-ASK-03, R-ASK-04, R-SITE-09, R-SES-03 |
+| TH-14 Fake question | R-ASK-12, R-REL-01 |
+| TH-15 Page notices us | R-STEP-07, R-MOD-07 |
+| TH-16 Bad release | R-MOD-02, R-REL-04, R-REL-05, R-REL-08 |
+| TH-17 Broken or huge message | R-MSG-01, R-MSG-02 |
+| TH-18 Tab pushed into the group | R-TAB-04, R-TAB-05, R-TAB-08 |
+| TH-19 List reveals too much | R-SET-05, R-SET-06 |
+| TH-20 Unsaved work | R-NAV-10, R-NAV-11, R-TOOL-21 |
+| TH-21 Files | R-NAV-01, R-TOOL-01, R-BIG-01 |
+| TH-22 All sites granted | R-SHOT-02, R-REL-01 |
+
+## 20. What is still open
+
+| Point | Until then | Settled by |
+| - | - | - |
+| Public name, and with it the add-on's ID, the names of folder, command and registration | The working names above. They stand in one file | The owner, before the first signed version. The ID cannot change afterwards |
+| Whether Mozilla wants more kinds of data named in Firefox's consent | The three kinds of R-SET-07 | A comparison with Mozilla's current list before the first submission |
+| Whether a test can press "no" in Firefox's own permission question. Our experiments answered it by a setting | R-SITE-05 and R-SHOT-02 name a test by hand as the way out | The first trial |
+| Whether the experiments that shaped a requirement give the same result in Firefox 153. They ran on 162 | **Unverified.** It concerns P-02, P-04, P-08, P-10, P-13, P-15, P-17 and P-21 | They are repeated on 153 before the parts that rest on them are built |
+| Whether the question window comes to the front, and whether Firefox's own question can follow at once | Built as described | The first trial in a visible Firefox. If not, the panel takes over the question |
+| Whether Firefox 153 has every function used here | Assumed from Mozilla's tables | R-REL-03, as the first test |
+| How well the picture is covered on moving pages | R-SHOT-03, with the published result | If it fails, pictures of such pages are refused |
