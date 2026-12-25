@@ -76,7 +76,7 @@ Chrome extensions can click and type through the browser's debugger. Firefox add
 | Console and network tools | Yes | Yes, the most complete | Yes | After version 1 |
 | File uploads and recordings | Yes | Yes | Yes | After version 1 |
 | Account, besides the one your AI client may need | A paid Claude plan | None | None named | None |
-| Systems | Chrome on the desktop. With Claude Code also other Chromium browsers | Firefox on the desktop, and on Android through a cable | Firefox on Linux, macOS and Windows | Linux first, macOS and Windows later |
+| Systems | Chrome on the desktop. With Claude Code also other Chromium browsers | Firefox on the desktop, and on Android through a cable | Firefox on Linux, macOS and Windows | Linux first, macOS right after version 1, Windows later |
 
 Read on 2026-12-24, mostly in the makers' own documentation, and not tested by us. The sources are in the [assessment](../docs/own-firefox/ASSESSMENT.md#3-what-claude-in-chrome-does-and-our-answer).
 
@@ -98,7 +98,7 @@ Mozilla has an assistant of its own inside Firefox, [Smart Window](https://www.f
 | Building: rules, connection, permission and stop, reading and acting, set-up | Not started |
 | Proof: every tool against every limit, all safety checks, the first version signed by Mozilla, the comparison | Not started |
 
-The [execution plan](../docs/own-firefox/PLAN.md#3-order) has all packages in order. There are no dates, and nothing will be released before every safety check has passed. Mozilla's signature, which regular Firefox asks for, is not an endorsement. [After version 1](../docs/own-firefox/DEFINITION.md#what-comes-after-version-1) come files, developer tools, recordings, shortcuts and scheduled tasks, then macOS and Windows.
+The [execution plan](../docs/own-firefox/PLAN.md#3-order) has all packages in order. There are no dates, and nothing will be released before every safety check has passed. Mozilla's signature, which regular Firefox asks for, is not an endorsement. [After version 1](../docs/own-firefox/DEFINITION.md#what-comes-after-version-1) comes macOS, then files, developer tools, recordings, shortcuts and scheduled tasks, and later Windows.
 
 ## Help wanted
 

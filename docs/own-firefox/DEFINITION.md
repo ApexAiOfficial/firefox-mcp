@@ -103,13 +103,14 @@ Each line is a promise with its known limit. [SPEC.md](SPEC.md) makes it exact.
 
 In this order. The [front page](../../.github/README.md#roadmap) shows it in short:
 
-1. File and image uploads, downloads and saved screenshots.
-2. Console and network tools.
-3. Session recordings.
-4. Saved shortcuts and scheduled tasks.
-5. Smaller gaps: drag, several actions in one call, window size, a way to point at something on the page, several Firefox windows with different profiles, administrator settings.
-6. macOS, then Windows.
-7. **Precise mode**, an optional mode for sites that ignore our clicks. It would use Firefox's own remote control, be off by default, and say clearly what it exposes. It does not hide anything: Firefox tells each page that it is under remote control. It needs its own design and review, and is not designed in these documents. **It may not work as people expect.** Today Firefox must be started with remote control on. Firefox's public source also holds an experiment, off by default, that starts it while Firefox runs, and its comments name AI assistants as the purpose. In the newest development version, that way is kept inside one separate container of tabs, so it would not reach the tabs in which the user is signed in ([`all.js`](https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/all.js), `remote.experimental.dynamicstart`, read on 2026-12-24). So this is looked at first, before anything is promised. [Measurement M-1](#measurement-m-1-how-often-our-input-is-ignored) can move it to the top of this list.
+1. macOS. How it will be tested, and what has to happen before we name it as supported, is in [PLAN.md](PLAN.md#7-what-is-not-in-this-plan).
+2. File and image uploads, downloads and saved screenshots.
+3. Console and network tools.
+4. Session recordings.
+5. Saved shortcuts and scheduled tasks.
+6. Smaller gaps: drag, several actions in one call, window size, a way to point at something on the page, several Firefox windows with different profiles, administrator settings.
+7. Windows.
+8. **Precise mode**, an optional mode for sites that ignore our clicks. It would use Firefox's own remote control, be off by default, and say clearly what it exposes. It does not hide anything: Firefox tells each page that it is under remote control. It needs its own design and review, and is not designed in these documents. **It may not work as people expect.** Today Firefox must be started with remote control on. Firefox's public source also holds an experiment, off by default, that starts it while Firefox runs, and its comments name AI assistants as the purpose. In the newest development version, that way is kept inside one separate container of tabs, so it would not reach the tabs in which the user is signed in ([`all.js`](https://github.com/mozilla-firefox/firefox/blob/main/modules/libpref/init/all.js), `remote.experimental.dynamicstart`, read on 2026-12-24). So this is looked at first, before anything is promised. [Measurement M-1](#measurement-m-1-how-often-our-input-is-ignored) can move it to the top of this list.
 
 ### What we say no to
 
@@ -290,10 +291,10 @@ All of this holds:
 | Important sites ignore clicks that are not from the user | [Measurement M-1](#measurement-m-1-how-often-our-input-is-ignored), early. Its result decides how soon precise mode comes |
 | A page misleads the model into a harmful step | Limit the damage: closed sites, approvals, no secrets, stop. We cannot make the model immune, and we say so |
 | Our rules miss a big step or a private field | Publish the rules, the test cases and the misses. Offer "ask before every change" for sites that matter |
-| Too many questions, so people click without reading | Count the approvals per task. Ask once per site, once per big step, and once in a session before something is handed to a site, not for each scroll. That question comes again only before text of the client's own, and only after it has read another site |
+| Too many questions, so people click without reading | Count the approvals per task. Ask once per site, once per big step, and once in a session before something is handed to a site, not for each scroll. That question comes again only before text of the client's own, and only after it has read another site. After the first comparison we look at this again ([section 11](#11-open-decisions)) |
 | Turning on screenshots removes Firefox's own second lock | Off by default. The switch explains it. The add-on's own rules are tested with the switch on and off |
 | Mozilla does not sign it, asks for changes, or blocks a version later | Read the policies first, declare data honestly, keep permissions small, and give the reviewers a way to try everything without a paid account. Until then, developers can use it as a temporary add-on |
-| A security fix does not reach users | Depends on the way of distribution, see [section 11](#11-open-decisions). In both ways, each version of the add-on knows the oldest helper and server version that is still safe. It refuses older ones and names the update command. Security notices are published on GitHub |
+| A security fix does not reach users | The add-on will be listed in Mozilla's store, so Firefox updates it by itself ([section 11](#11-open-decisions)). The two local programs are not updated that way. So each version of the add-on knows the oldest helper and server version that is still safe. It refuses older ones and names the update command. Security notices are published on GitHub |
 | Firefox changes a function we depend on | Run the tests against each new Firefox version |
 | Claude in Chrome moves on | Date every comparison. Repeat it before each claim |
 | Another add-on, or Firefox itself, gets there first | Mozilla has an assistant of its own, and an experiment for connecting others ([precise mode](#what-comes-after-version-1)). Look at the field again before the first package that builds the add-on, and before each claim. Joining stays possible ([section 4](#why-not-join-one-of-the-other-add-ons)) |
@@ -314,7 +315,12 @@ Each of these would change the plan if it turned out wrong. The plan checks them
 | Decision | Who decides | Needed before | What to know |
 | - | - | - | - |
 | The public name | ApexAi's owner | The first signed version | Mozilla's policy asks for "`<name>` for Firefox" if the name uses "Firefox". The name must not suggest that Anthropic or Mozilla made it |
-| Listed in Mozilla's add-on store, or signed and offered on GitHub only | ApexAi's owner | The first signed version | Listed: Firefox updates the add-on by itself, so a security fix arrives without the user. GitHub only: we publish an update file and name its address in the add-on, and Firefox looks there ([Mozilla's guide](https://extensionworkshop.com/documentation/manage/updating-your-extension/), read on 2026-12-24). If we forget it, users must update by hand and learn of a fix only from our notice. The same policies apply to both ways. One relief for simple add-ons, consent without a question, exists only in the store. We do not use it, because our add-on asks |
-| macOS in version 1, right after it, or in its [present place](#what-comes-after-version-1) after files, developer tools, recordings and shortcuts | ApexAi's owner | The helper is built | The design does not rule it out. The helper's place, its registration and all tests would have to be done a second time, on a Mac |
 
-**Decided:** for now, the project goes on alone, and does not join FoxWright or build on it (ApexAi's owner, 2026-12-24). The reasons are in [section 4](#why-not-join-one-of-the-other-add-ons). If that changes, FoxWright's licence has to be clear first: on 2026-12-24 its code named Apache 2.0, its page in Mozilla's store MPL 2.0.
+**Decided** by ApexAi's owner:
+
+| Decision | Date | Why, and what follows |
+| - | - | - |
+| In each session the add-on asks for each site before the client does more there than read, and asks again only in the cases that [V1-09](#5-version-1) names. This also holds for sites that are always allowed. We look at it again after the first [comparison with Claude in Chrome](#claim-2-as-good-as-claude-in-chrome-for-core-browsing) | 2026-12-25 | The other way was a list at the start of a session: the user ticks the always-allowed sites that belong to the job, and those do not ask again. That means fewer questions. But the user would decide before the client has read anything, and a model misled by a page could carry text to every ticked site without this question. The comparison counts the questions for each task, so the second look can rest on numbers |
+| macOS will come right after version 1, before files, developer tools, recordings and shortcuts | 2026-12-25 | The design does not rule it out. The helper's place, its registration and all tests have to be done a second time, on a Mac. [PLAN.md](PLAN.md#7-what-is-not-in-this-plan) says how |
+| The add-on will be listed in Mozilla's add-on store, not offered on GitHub only | 2026-12-25 | From the store, Firefox updates an add-on by itself, so a security fix arrives without the user. With GitHub only, we would have to publish an update file and name its address in the add-on ([Mozilla's guide](https://extensionworkshop.com/documentation/manage/updating-your-extension/), read on 2026-12-25). If we forgot it, users would have to update by hand and would learn of a fix only from our notice. The same policies apply to both ways |
+| For now, the project goes on alone, and does not join FoxWright or build on it | 2026-12-24 | The reasons are in [section 4](#why-not-join-one-of-the-other-add-ons). If that changes, FoxWright's licence has to be clear first: on 2026-12-24 its code named Apache 2.0, its page in Mozilla's store MPL 2.0 |

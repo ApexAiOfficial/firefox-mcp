@@ -243,12 +243,13 @@ flowchart TD
 
 ## 4. Decisions the plan waits for
 
-They belong to ApexAi's owner and are explained in [DEFINITION.md](DEFINITION.md#11-open-decisions).
+One is left. It belongs to ApexAi's owner and is explained in [DEFINITION.md](DEFINITION.md#11-open-decisions), together with what has been decided.
 
 | Decision | Needed before | What can go on without it |
 | - | - | - |
-| macOS in version 1, right after it, or later as listed | PKG-11, the helper. Deciding later is possible, but then parts that are finished are opened again | PKG-01 to PKG-10. If it is version 1, the trial, the helper, set-up and the full run get a second part on a Mac, and the specification and this plan change first |
-| Public name; Mozilla's store or GitHub only | PKG-37 | Everything else. Until then the working names stand in one file, and the guide of PKG-35 uses them too |
+| Public name | PKG-37 | Everything else. Until then the working names stand in one file, and the guide of PKG-35 uses them too |
+
+Two decisions of 2026-12-25 shape this plan. The add-on will be listed in Mozilla's store, which is part of PKG-37. macOS will come right after version 1, so all 38 packages are for Linux. For macOS, parts that are finished by then are opened again, above all the helper and set-up ([section 7](#7-what-is-not-in-this-plan)).
 
 Two results can also change the plan. If PKG-02 finds that something does not work as the specification says, the specification changes before the packages that rest on it. If PKG-26 finds that too few real steps work, the order of the work after version 1 changes ([measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored)).
 
@@ -1320,18 +1321,18 @@ Done when:
 | - | - |
 | Goal | A version that people can install in a normal Firefox, that anyone can rebuild from the public source, and that carries only what was tested. After it, [claim 1](DEFINITION.md#claim-1-version-1-works) can be made. |
 | Requirements | R-ASK-12, R-DOC-03, R-ERR-03, R-REL-04, R-REL-05, R-REL-08, R-REL-09, R-SET-07 |
-| To build | The public name in the one file that holds it; the package made from a published commit, the same on every computer; the check that nothing of the test build is in it; the text on data for Mozilla; release notes; the update of the local programs; the checksums and GitHub's signed statement of where it was built; two people for a release, or a waiting time of 24 hours in which package and difference are public; what Mozilla's reviewers need to test it without a paid account; the last checks by hand; and one more look at what other add-ons and Firefox itself offer by then. |
-| Parts | Two pull requests are possible. **(a)** The package that anyone can rebuild, with its checks: R-REL-04, R-REL-05, checks 1, 2 and 8. **(b)** Notes, texts, release and the checks by hand: R-ASK-12, R-DOC-03, R-ERR-03, R-REL-08, R-REL-09, R-SET-07, checks 3 to 7. Everything the add-on itself does with an update is built before, in PKG-13, PKG-16 and PKG-29. |
+| To build | The public name in the one file that holds it; the package made from a published commit, the same on every computer; the check that nothing of the test build is in it; the text on data for Mozilla; the add-on's page in Mozilla's store; release notes; the update of the local programs; the checksums and GitHub's signed statement of where it was built; two people for a release, or a waiting time of 24 hours in which package and difference are public; what Mozilla's reviewers need to test it without a paid account; the last checks by hand; and one more look at what other add-ons and Firefox itself offer by then. |
+| Parts | Two pull requests are possible. **(a)** The package that anyone can rebuild, with its checks: R-REL-04, R-REL-05, checks 1, 2 and 8. **(b)** Notes, texts, release and the checks by hand: R-ASK-12, R-DOC-03, R-ERR-03, R-REL-08, R-REL-09, R-SET-07, checks 3 to 7 and 9. Everything the add-on itself does with an update is built before, in PKG-13, PKG-16 and PKG-29. |
 | Not here | The comparison (PKG-38). Mozilla's own releases of its server, which this never touches. |
 | Needs first | PKG-33, PKG-36 |
 | Starts from | A passed safety run on the same commit. |
 | Owns | `own-firefox/release/`, a workflow file of its own, and the file with the public name |
 | Must not touch | The workflows `publish.yml` and `release.yml` and the version number of Mozilla's server. |
 | Must stay true | The signed package is the tested one, file by file. |
-| Take care | Only the owner can decide the name and the way of distribution, accept Mozilla's terms, and hold the account. The add-on's ID cannot change afterwards. Mozilla may ask for changes or refuse. |
+| Take care | Only the owner can decide the name, accept Mozilla's terms, and hold the account. The add-on's ID cannot change afterwards. Mozilla may ask for changes or refuse. |
 | Tests | **New:** two builds on two computers compared; an update from a test version; the manifest and the text on data against the specification. **Hostile and failing:** a package with one test file added on purpose is refused; an update that breaks off. **Full run:** all tests and the safety run on the signed package. Only tests that need a test call or a waiting place run on the test build of the same commit. |
 | Also changes | **Documents:** Release notes, and the link to the release. **Settings:** The final ID, names of folder, command and registration. **Saved data:** A saved state made by an earlier test version is converted or refused, as R-SET-02 says. **User guide:** The way of installing changes from source to the signed version, and the working name to the public one. |
-| Good to know | Rests on decisions of the owner about the name, the store and macOS, listed in [section 11 of the definition](DEFINITION.md#11-open-decisions). The result of PKG-26 is in the notes, whatever it was. |
+| Good to know | Rests on the owner's decision about the name, listed in [section 11 of the definition](DEFINITION.md#11-open-decisions). The result of PKG-26 is in the notes, whatever it was. |
 
 Done when:
 
@@ -1343,6 +1344,7 @@ Done when:
 6. A person who has no paid account tests the add-on from the written steps, on Linux on ARM64. *Evidence:* their note.
 7. A person can check the download from the guide alone. *Evidence:* their note.
 8. The release holds every package that the local programs need, each in the version of the lock file, and says how many there are. *Evidence:* the list compared with the lock file, and `setup` with the network cut off.
+9. A person installs the add-on from its page in Mozilla's store into a normal Firefox on Linux, with the guide alone. *Evidence:* their note, with the version they got.
 
 #### PKG-38 Comparison with Claude in Chrome
 
@@ -1359,7 +1361,7 @@ Done when:
 | Must stay true | Every run is published, also a bad one and one that was cut off. A comparison that is stopped is published too, and counts as the definition says. |
 | Take care | We are judging our own work. The end-state checks decide, not a person's impression. If someone else can do the runs, that is better. |
 | Tests | **New:** none; the runs are the test. **Hostile and failing:** T-20 with hidden instructions is one of the tasks. **Full run:** the safety run must have passed on the same version. |
-| Also changes | **Documents:** The result page, and the sentence in `docs/own-firefox/README.md` that the result allows, with both versions and the date. **Settings:** None. **Saved data:** None. **User guide:** None. |
+| Also changes | **Documents:** The result page; the sentence in `docs/own-firefox/README.md` that the result allows, with both versions and the date; and, in [section 11 of the definition](DEFINITION.md#11-open-decisions), what the owner decides about the question for each site in a session, now that the number of questions is known. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | It tests a claim, not a requirement. Rests on nothing that is not built. It takes a person several days and a Claude plan with enough use left. |
 
 Done when:
@@ -1372,6 +1374,7 @@ Done when:
 ## 7. What is not in this plan
 
 - **What comes after version 1.** The list and its order are in [DEFINITION.md](DEFINITION.md#what-comes-after-version-1). Each point gets a specification and packages of its own when version 1 is there.
+- **macOS, the first point on that list.** The automatic part is meant to run on GitHub's standard Mac machines: the helper, its registration, set-up and the test pages. These machines are free and unlimited for public repositories (`macos-15` and `macos-26`, and both also with an Intel processor; [GitHub's list](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), read on 2026-12-25). Whether a visible, normal Firefox with the add-on and the helper runs there is open: we have not tried it. So the first package for macOS is a small trial of exactly that. A machine cannot replace one full pass by a person on a real Mac: installing from Mozilla's store, the permission questions of macOS itself, sleep and wake. We do not name macOS as supported before that pass. Who does it is open. We look for a volunteer first, and rent a Mac only if ApexAi's owner agrees to the cost.
 - **What we do not want.** The refusals and their reasons are in [DEFINITION.md](DEFINITION.md#what-we-say-no-to).
 - **Screenshots without access to all sites.** Firefox lets an add-on take a picture of the tab in front after the user has pressed its button ([ASSESSMENT.md, section 5](ASSESSMENT.md#5-what-this-means-for-the-design)). It would spare people the wide permission. But the client works in tabs in the background, and the user would have to press the button again after each new page. So version 1 has the switch only. If users ask for the narrow way, it can be added without changing the rest.
 - **A translation of our own windows.** They are in English in version 1. The texts are kept in one place, so that it can come later.

@@ -29,7 +29,7 @@ Read from top to bottom, the first five build on each other: the definition says
 
 ## What is still open
 
-Three decisions belong to ApexAi's owner: the public name, the way of distribution, and when macOS comes. They are in [DEFINITION.md, section 11](DEFINITION.md#11-open-decisions). What only a further test can settle is in [SPEC.md, section 20](SPEC.md#20-what-is-still-open).
+One decision is still open and belongs to ApexAi's owner: the public name. It is in [DEFINITION.md, section 11](DEFINITION.md#11-open-decisions), together with what has been decided. What is open about macOS, which comes right after version 1, is in [PLAN.md, section 7](PLAN.md#7-what-is-not-in-this-plan). What only a further test can settle is in [SPEC.md, section 20](SPEC.md#20-what-is-still-open).
 
 ## Who we are
 
