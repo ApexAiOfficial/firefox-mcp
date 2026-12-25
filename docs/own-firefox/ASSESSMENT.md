@@ -44,6 +44,10 @@ All pages were read on **2026-12-24**. "Page date" is what the page itself showe
 | A5 | Anthropic, [Claude in Chrome admin controls](https://support.claude.com/en/articles/13065128-claude-in-chrome-admin-controls) | "Updated this week" |
 | A6 | Anthropic, [Use Claude Code with Chrome](https://code.claude.com/docs/en/chrome) | none shown |
 | A7 | The tool list that Claude Code shows for the installed Claude in Chrome extension. An observation, not a documentation page | none |
+| A8 | Anthropic, [Set up browser use in Claude Cowork for Team and Enterprise plans](https://support.claude.com/en/articles/16635803-set-up-browser-use-in-claude-cowork-for-team-and-enterprise-plans) | "Updated this week" |
+| A9 | Anthropic, [Claude Code changelog](https://code.claude.com/docs/en/changelog) | entry for the version named in the row |
+| A10 | Anthropic, [Managed MCP configuration](https://code.claude.com/docs/en/managed-mcp) | none shown |
+| A11 | Anthropic, [Claude Code in the desktop app](https://code.claude.com/docs/en/desktop) | none shown |
 | F1 | MDN, [Native messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging) | none shown |
 | F2 | MDN, [Background scripts](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Background_scripts) | none shown |
 | F3 | MDN, [tabs.captureTab()](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/captureTab) | none shown |
@@ -52,17 +56,26 @@ All pages were read on **2026-12-24**. "Page date" is what the page itself showe
 | F6 | Mozilla Extension Workshop, [Firefox's built-in consent for data collection](https://extensionworkshop.com/documentation/develop/firefox-builtin-data-consent/) | none shown |
 | F7 | Mozilla Extension Workshop, [Signing and distribution](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/) | none shown |
 | F8 | Mozilla Bugzilla, [bug 1891478](https://bugzilla.mozilla.org/show_bug.cgi?id=1891478), document IDs for extensions: fixed in Firefox 153 | 2026-12-23 |
+| F9 | MDN, [Content scripts](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Content_scripts), "Restricted domains" | none shown |
+| F10 | MDN, [webRequest.filterResponseData()](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/webRequest/filterResponseData) | none shown |
+| F11 | Firefox's public source, [release branch](https://github.com/mozilla-firefox/firefox/tree/release), version 162.0.3 that day. The files are named where we use them. We read them and did not run them | 2026-12-24 |
+| F12 | Mozilla, [Smart Window](https://www.firefox.com/en-US/blog/firefox-smart-window/) | August 18, 2026, updated December 8, 2026 |
 | M1 | This repository, [docs/tools.md](../tools.md) and the root [README.md](../../README.md) | commit `cd3bc80` of Mozilla's repository |
 
-Anthropic's pages disagree on one point. A1 says Claude in Chrome is not supported on other Chromium browsers. A6 lists Microsoft Edge, Brave, Arc, Vivaldi and Opera as working with Claude Code. We take no position on which is right.
+Anthropic's pages do not agree everywhere. We take no position on which one is right. Four differences touch our rows:
+
+- **Other browsers.** A1 says Claude in Chrome is not supported on other Chromium browsers. A6 lists Microsoft Edge, Brave, Arc, Vivaldi and Opera as working with Claude Code.
+- **Zero data retention.** A5 says it is not supported for Claude in Chrome. A6 says this only of Claude Code.
+- **CAPTCHAs.** A3 describes how the user can let Claude try. A6 says that Claude Code pauses and leaves them to the user.
+- **Buying.** A2 lists purchases as prohibited whatever the permissions. A11 says of the browser in the desktop app, which follows "the same safety model", that Claude does not buy without the user's input.
 
 ## 3. What Claude in Chrome does, and our answer
 
 How to read the columns:
 
-- **Firefox add-on**: what an add-on can do, whoever writes it. *Full*, *partly* or *no*. "P-" numbers point to our experiments. Where no experiment is named, the verdict rests on Mozilla's documentation (F1 to F7) and has not been tried by us.
+- **Firefox add-on**: what an add-on can do, whoever writes it. *Full*, *partly* or *no*. "P-" numbers point to our experiments. Where no experiment is named, the verdict rests on Mozilla's documentation or source (F1 to F11) and has not been tried by us.
 - **Mozilla's server**: what the server in this repository does today, in a separate or remote-controlled Firefox (M1).
-- **Our answer**: *version 1*, *later* or *no*. The scope itself is defined in [DEFINITION.md](DEFINITION.md).
+- **Our answer** begins with one of five words. *Version 1* and *later* say when. *No* means that we will not do it. *Different* means that we answer the same need in another way. *Not ours* means that it is the business of the AI client or of someone else. What version 1 leaves out of a row is said there. The scope itself is defined in [DEFINITION.md](DEFINITION.md).
 
 Every row was read on the date shown in its source column.
 
@@ -71,10 +84,10 @@ Every row was read on the date shown in its source column.
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
 | CC-01 | Reads page content and page structure | A1, A6, 2026-12-24 | Full, on sites the user allowed (P-07) | Yes | Version 1 |
-| CC-02 | Clicks, types and presses keys | A1, A6, 2026-12-24 | Partly. Works on the controls we tried; pages can tell it is not the user (P-01 to P-05) | Yes, with input the page sees as real | Version 1, and later an optional mode that uses Firefox's remote control |
+| CC-02 | Clicks, types and presses keys | A1, A6, A7, 2026-12-24 | Partly. Works on the controls we tried; pages can tell it is not the user (P-01 to P-05) | Yes, with input the page sees as real | Version 1, and later an optional mode that uses Firefox's remote control |
 | CC-03 | Fills in forms | A1, A6, 2026-12-24 | Full on plain and React forms (P-01, P-03) | Yes | Version 1 |
-| CC-04 | Scrolls, hovers and drags | A7, 2026-12-24 | Partly. Scrolling is an ordinary page function. Hover events can be sent, but styles that depend on the real pointer do not change (P-05). Hover handlers and drag were not tried | Yes | Scroll and hover in version 1. Drag later |
-| CC-05 | Writes in Google Docs and other rich editors | A1, A6, 2026-12-24 | Partly. Quill, Lexical and ProseMirror accepted text (P-04). Google Docs not tried, because we used no real site | Not documented | Version 1 for ordinary rich editors. Google Docs is unproven |
+| CC-04 | Scrolls, hovers and drags | A7, 2026-12-24 | Partly. Scrolling is an ordinary page function. Hover events can be sent, but styles that depend on the real pointer do not change (P-05). Hover handlers and drag were not tried | Yes | Version 1 for scrolling and hovering. Drag later |
+| CC-05 | Writes in Google Docs | A6, 2026-12-24 | Partly. Three rich text editors, Quill, Lexical and ProseMirror, accepted text (P-04). Google Docs not tried, because we used no real site | Not documented | Version 1 for ordinary rich text editors. Google Docs is unproven |
 | CC-06 | Takes screenshots of the tabs it works in | A1, A3, 2026-12-24 | Full, also for background tabs, if the user grants access to all sites (P-13, P-14) | Yes | Version 1, off until the user turns it on |
 | CC-07 | Lets the user show it a region of the screen or an image | A1, 2026-12-24 | Partly. An add-on can let the user mark an area, but it cannot start a message in Claude Code. It can only answer the next request | No | Later |
 | CC-08 | Saves a screenshot to disk | A6, 2026-12-24 | Full, through the local program | Yes | Later |
@@ -82,46 +95,46 @@ Every row was read on the date shown in its source column.
 | CC-10 | Runs several browser actions in one call | A7, 2026-12-24 | Full | No | Later |
 | CC-11 | Runs JavaScript written by the model in the page | A7, 2026-12-24 | Technically possible. Mozilla's policy forbids remote code (F5), and a script could get around every approval | Yes, in its own profile | No |
 | CC-12 | Resizes the browser window | A7, 2026-12-24 | Full | Yes | Later |
-| CC-13 | Extracts data and works across several sites | A6, 2026-12-24 | Full, as a series of the actions above, each within the user's permissions | Yes | Version 1 |
-| CC-14 | Built-in knowledge of sites such as Slack, Gmail and GitHub | A1, 2026-12-24 | Not a browser function. The model has its own general knowledge | No | No hidden site instructions |
+| CC-13 | Extracts data and works across several sites | A6, 2026-12-24 | Full, as a series of the actions above, on sites that the user allows and that Firefox opens to add-ons (CC-15) | Yes | Version 1. Before text can go from one site to another, the add-on asks |
+| CC-14 | Built-in knowledge of sites such as Slack, Gmail and GitHub | A1, 2026-12-24 | Not a browser function. The model has its own general knowledge | No | No. We add no hidden instructions for single sites |
 
 ### Tabs and sessions
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-15 | Opens, closes and switches tabs, and goes to addresses | A1, A6, 2026-12-24 | Full | Yes | Version 1 |
+| CC-15 | Opens, closes and switches tabs, and goes to addresses | A1, A6, 2026-12-24 | Full for ordinary web addresses. Firefox closes its own pages and a short list of Mozilla's sites, such as addons.mozilla.org, to every add-on (F9) | Yes | Version 1. It says when Firefox itself closes a page to add-ons |
 | CC-16 | Keeps its tabs in a coloured group | A1, A6, 2026-12-24 | Full (P-12) | No | Version 1 |
 | CC-17 | The user can drag own tabs into the group to share them | A1, 2026-12-24 | Full | No | Version 1, with a confirmation in the add-on |
 | CC-18 | Uses the sign-ins the browser already has | A6, 2026-12-24 | Full. The add-on runs in the user's own Firefox | Only when attached to that Firefox, which Mozilla advises against | Version 1 |
-| CC-19 | Keeps working while the user is in another tab, and notifies | A1, 2026-12-24 | Full | Runs beside the user | Version 1. It notifies when it needs a decision |
-| CC-20 | Closes the group on `/clear`, and on exit closes it only if it holds empty tabs. A running background agent, or a tab picked in VS Code, keeps the pages open | A6, 2026-12-24 | Partly. The add-on sees that a connection ended, not why | Closes the Firefox it started | Version 1 never closes pages at the end of a session. It ends access and leaves the tabs to the user |
-| CC-21 | Chooses between several connected browsers | A6, A7, 2026-12-24 | Partly | One at a time | Later. Version 1 serves one Firefox at a time and says so |
-| CC-22 | Sessions are saved to the account and move between devices | A1, 2026-12-24 | No, without a server | No | No. It conflicts with staying local |
+| CC-19 | Keeps working while the user is in another tab, and notifies | A1, 2026-12-24 | Partly. In background tabs, page timers are slowed down (P-24). Notifications in Firefox have no buttons (F4), so they can call the user but not take an answer | Runs beside the user | Version 1. It calls the user when it needs a decision |
+| CC-20 | On `/clear`, closes its tab group with the pages in it, except while a background agent is still running. A tab that the user picked in VS Code stays open. On exit, or when the user switches sessions, closes the group only if it holds nothing but empty tabs | A6, 2026-12-24 | Partly. The add-on sees that a connection ended, not why | Closes the Firefox it started | Version 1 never closes pages at the end of a session. It ends access and leaves the tabs to the user |
+| CC-21 | Chooses between several connected browsers | A6, A7, 2026-12-24 | Partly. Each Firefox has its own add-on, and an add-on does not know of the others. Our local programs would have to offer the choice | One at a time | Later. Version 1 serves one Firefox at a time and says so |
+| CC-22 | In the side panel, sessions are saved to the account and move between devices | A1, 2026-12-24 | Partly. Firefox Sync can carry small amounts of an add-on's data (`storage.sync`, F4), through Mozilla's server. Whole sessions need a server of their own | No | No. It conflicts with staying local |
 
 ### Developer tools
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
 | CC-23 | Reads console messages | A1, A6, 2026-12-24 | Partly. A script placed in the page sees what the page logs after it starts, not messages from the browser itself | Yes, fully | Later. For web development, Mozilla's server is the better tool |
-| CC-24 | Reads network requests | A1, A7, 2026-12-24 | Partly, on allowed sites | Yes, fully | Later |
+| CC-24 | Reads network requests | A1, A7, 2026-12-24 | Partly, on allowed sites and only while the add-on listens. With further permissions also the content of responses (F10) | Yes, fully | Later |
 | CC-25 | Inspects page state while debugging a local site | A1, A6, 2026-12-24 | Full for page structure | Yes, plus a debugger and a profiler | Version 1 reads structure only |
 
 ### Files and recordings
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-26 | Uploads files, up to 10 MB in one upload, and refuses credential files and files with several hard links | A6, 2026-12-24 | Full on a plain file field (P-06). The local program must read the file | Yes | Later |
+| CC-26 | Uploads files, up to 10 MB in one upload. Refuses credential files, files with several hard links, and files that a rule in Claude Code forbids it to read | A6, 2026-12-24 | Full on a plain file field (P-06). The local program must read the file, and does not know the client's rules about files | Yes | Later, with a question to the user for each file |
 | CC-27 | Uploads images | A1, A7, 2026-12-24 | Full, same way | Yes, as files | Later |
 | CC-28 | Downloads files | A1, A2, 2026-12-24 | Full | Yes | Later. Version 1 has no download tool and asks before it clicks a link marked as a download |
-| CC-29 | Records a session as a GIF | A6, 2026-12-24 | Full, from screenshots | Screen recording | Later |
+| CC-29 | Records a session as a GIF, which can show account details | A6, 2026-12-24 | Full, from screenshots, so only with access to all sites (CC-06) | Screen recording | Later |
 
 ### Reuse and scheduling
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
 | CC-30 | Runs saved skills. Its older shortcuts work only in the classic side panel on Team and Enterprise plans, and no longer run on Pro and Max | A1, 2026-12-24 | Full, but Claude Code has its own skills | No | Later |
-| CC-31 | Learns a workflow by recording the user, in the classic side panel only | A1, 2026-12-24 | Partly | No | Later, after shortcuts |
-| CC-32 | Runs scheduled tasks while the computer and the app are open | A1, 2026-12-24 | Partly. An add-on has timers, but the AI client must do the work | No | Later, started by the AI client |
+| CC-31 | Learns a workflow by recording the user, only in the classic side panel, which some Enterprise organisations still have | A1, 2026-12-24 | Partly. An add-on can record steps on allowed sites. Turning them into a workflow is the model's work | No | Later, after shortcuts |
+| CC-32 | Runs scheduled tasks. One that needs Chrome runs while the computer is awake and Claude Desktop is open. On Team and Enterprise plans, shortcuts scheduled earlier in the extension keep running | A1, 2026-12-24 | Partly. An add-on has timers, but the AI client must do the work | No | Later, started by the AI client |
 
 ### Side panel and other surfaces
 
@@ -129,53 +142,63 @@ Every row was read on the date shown in its source column.
 | - | - | - | - | - | - |
 | CC-33 | Chat in a browser side panel | A1, 2026-12-24 | Partly. Firefox has a sidebar, but a chat there needs its own connection to a model | No | No. The conversation stays in the AI client. Our panel shows status, sites and stop |
 | CC-34 | Suggests prompts that fit the current site | A1, 2026-12-24 | Possible, by reading pages nobody asked it to read | No | No |
-| CC-35 | Offers a choice of model | A1, 2026-12-24 | Not a browser function | No | The AI client decides |
+| CC-35 | Offers a choice of model | A1, 2026-12-24 | Not a browser function | No | Not ours. The AI client decides |
 | CC-36 | Works from Claude Code in the terminal and in VS Code | A6, 2026-12-24 | Full, as an MCP server | Yes | Version 1: Claude Code in the terminal is the reference client. VS Code uses the same set-up but is a separate check |
-| CC-37 | Works from Claude Desktop and Cowork | A1, 2026-12-24 | Partly. Any client that can start a local MCP server should work. Not tried | Yes, for Claude Desktop | Later, client by client |
+| CC-37 | Works from Claude Desktop, where the user turns it on for each conversation, and from Cowork | A1, 2026-12-24 | Partly. Any client that can start a local MCP server should work. Not tried | Yes, for Claude Desktop | Later, client by client |
 | CC-38 | Offers to install itself when a task needs a browser, and can be turned on by default | A6, 2026-12-24 | No. That is part of Claude Code | No | No. Our set-up is a documented command |
-| CC-39 | Uploads also work when Claude Code runs on a remote machine | A6, 2026-12-24 | No, without a server in between | No | No. Same computer only |
+| CC-39 | Uploads also work when Claude Code runs on a remote machine. Cowork sessions started on the web or a phone can use the browser of a connected computer | A6, A8, 2026-12-24 | No, without a server in between | No | No. Same computer only |
 
 ### Signing in
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-40 | Pauses at a login page and asks the user to sign in | A6, 2026-12-24 | Full | No | Version 1 |
+| CC-40 | Pauses at a login page and asks the user to sign in | A6, 2026-12-24 | Partly. An add-on can recognise a sign-in page only by its fields, and will miss some | No | Version 1, by published rules |
 | CC-41 | Signs in with 1Password, in beta on macOS | A1, A5, 2026-12-24 | Unknown. We found no public interface for it | No | No. The user signs in, by hand or with any password manager |
-| CC-42 | Offers a secure sign-in form and finds one-time codes, in Claude Desktop, not in Claude Code | A1, A3, A5, 2026-12-24 | Partly | No | No. The user types into the page, and the add-on leaves those fields out |
-| CC-43 | Tries a CAPTCHA if the user allows it, for one site and up to three minutes | A3, A5, 2026-12-24 | Not assessed | No | No. The user does it |
+| CC-42 | Offers a secure sign-in form, and finds one-time codes in connected apps, in Claude Desktop, not in Claude Code. Claude sees the codes it finds. It can also ask for a shared passcode, such as one for an event, or offer one it found | A1, A3, A5, A8, 2026-12-24 | Partly. An add-on could show such a form, but would then handle passwords itself | No | No. The user types into the page, and the add-on leaves fields with codes out |
+| CC-43 | Tries a CAPTCHA if the user allows it, for one site and up to three minutes, with a daily limit and not in every task. Claude Code's page says that it pauses and leaves the CAPTCHA to the user | A3, A5, A6, 2026-12-24 | Not assessed | No | No. The user does it |
 
 ### Permission and control
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-44 | Asks per site: this action only, always, or decline. Claude Code also offers "for the session" | A2, A6, 2026-12-24 | Full (P-08, P-09) | No | Version 1: once, this session, always, never |
+| CC-44 | Asks per site: this action only, always, or decline. The side panel of a Cowork session offers this time, the whole website, or deny. Claude Code also offers "for the session" | A2, A6, 2026-12-24 | Full (P-08, P-09) | No | Version 1: once, this session, always, never |
 | CC-45 | Lists approved sites, lets the user revoke them and shows a history | A2, 2026-12-24 | Full (P-09) | No | Version 1 |
-| CC-46 | Three modes: approve each action, automatic with a safety check, or skip all approvals | A2, 2026-12-24 | Partly. The automatic mode depends on a model that judges actions | No | Version 1 has two levels: ask before big steps, or ask before every change. There is no skip mode |
-| CC-47 | Still asks before downloads, sensitive input, authorisations, permanent deletion and permission changes | A2, 2026-12-24 | Partly. An add-on can only recognise these steps from the page, by rules that will miss some | No | Version 1, with a published list of the rules and how well they do |
-| CC-48 | Is told never to buy, trade, open accounts, handle card data or give investment advice | A2, A3, 2026-12-24 | No. These are rules for the model | No | Different. Buying needs the user's approval each time, and card fields are never filled in |
+| CC-46 | Three modes: approve each action, automatic with a safety check, or skip all approvals. In the side panel of a Cowork session the automatic mode is the default. After repeated blocks it goes back to asking for each step | A2, 2026-12-24 | Partly. The automatic mode depends on a model that judges actions | No | Version 1 has two levels: ask before big steps, which is the default, or ask before every change. There is no skip mode |
+| CC-47 | Asks again in two groups of cases. On a site set to "always": before downloads, sensitive input and authorisations. In every mode: before permission changes, authorisations, sensitive input and permanent deletion | A2, 2026-12-24 | Partly. An add-on can only recognise these steps from the page, by rules that will miss some | No | Version 1, with a published list of the rules and how well they do |
+| CC-48 | Is prohibited from buying and other financial transactions, opening accounts, handling card or identity data, collecting images of faces, downloading from untrusted sources, trading, giving investment advice and changing system files | A2, A3, 2026-12-24 | No. These are rules for the model | No | Different. Buying, paying, sending money and opening an account need the user's approval each time, as far as our rules recognise the step, and card fields are never filled in. A click on a link that is marked as a download needs it too (CC-28). We have no rule against the other points and leave them to the model |
 | CC-49 | Shows a plan to approve first, in the classic side panel | A2, 2026-12-24 | Not a browser function. Claude Code has its own plan mode | No | No |
-| CC-50 | In Claude Code's auto mode, the site check can be skipped when Claude Code's own classifier approves the call | A6, 2026-12-24 | The add-on can refuse to depend on the client | No check of its own | Different. The add-on always applies its own check |
+| CC-50 | In Claude Code's auto mode, the site check can be skipped when Claude Code's own classifier approves the call, unless a rule denies any site to Claude in Chrome. In VS Code sessions in auto or bypass mode, most browser actions run without a question | A6, 2026-12-24 | The add-on can refuse to depend on the client | No check of its own | Different. The add-on always applies its own check, whatever mode the client is in |
 | CC-51 | A project's settings file cannot turn the browser connection on | A6, 2026-12-24 | Partly. An add-on cannot see why it is being called | No | Version 1: each new session is accepted by the user in Firefox |
+| CC-62 | On some websites it needs approval for every action. The page does not say which ones | A2, 2026-12-24 | Partly. It needs a list that someone maintains | No | Different. We have no such list and say so. The user can set "ask before every change" for a single site |
+| CC-63 | Is prohibited from following instructions found in e-mails or web content | A2, 2026-12-24 | No. This is a rule for the model | No | Different. We mark page content as page content, and limit what a misled model can do |
+| CC-64 | In Claude Code's plan mode, asks before it opens a tab or records a GIF | A6, 2026-12-24 | Not a browser function. A tool can only tell the client whether it changes something | Not checked | Version 1: each tool says whether it only reads |
 
 ### Safety and privacy
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-52 | Is designed not to see passwords, card data and one-time codes the user types. Anthropic says detection will not catch everything | A3, 2026-12-24 | Partly, for the same reason (P-06, P-15) | No | Version 1, with the rules published |
-| CC-53 | Classifiers screen page content and actions for prompt injection. Anthropic reports an attack success rate below 0.08% in its own testing | A3, 2026-12-24 | No, without a trained model | No | No equivalent. We limit what a misled model can do. We publish no success rate until we have measured one |
-| CC-54 | Blocks categories of sites, such as adult and pirated content | A3, A4, 2026-12-24 | Partly, with a list someone maintains | No | No category list. Every site is closed until the user allows it |
-| CC-55 | Chat and page data go to Anthropic. The extension also uses a bridge server and telemetry services. Not available with zero data retention | A5, A6, 2026-12-24 | An add-on can connect to a local program without any server | Local, with no telemetry stated in its documentation | Version 1: local only. What the AI client sends to its provider is outside our control |
+| CC-52 | Is designed not to see passwords in password fields, card data, one-time codes and other data it detects as sensitive, such as Social Security numbers, when the user types them. Anthropic says detection will not catch everything | A3, 2026-12-24 | Partly, for the same reason (P-06, P-15) | No | Version 1 for passwords, card numbers and one-time codes, with the rules published. Identity numbers are not covered |
+| CC-53 | Classifiers screen page content and actions for prompt injection. Anthropic reports an attack success rate below 0.08% in its own testing | A3, 2026-12-24 | No, without a trained model | No | No. We have nothing equal. We limit what a misled model can do. We publish no success rate until we have measured one |
+| CC-54 | Blocks categories of sites, such as adult and pirated content | A3, A4, 2026-12-24 | Partly, with a list someone maintains | No | Different. No list of categories. Every site is closed until the user allows it |
+| CC-55 | Chat and page data go to Anthropic. The extension also uses a bridge server and telemetry services. Not available in Claude Code with zero data retention | A5, A6, 2026-12-24 | An add-on can connect to a local program without any server | Local, with no telemetry stated in its documentation | Version 1: local only. What the AI client sends to its provider is outside our control |
 | CC-56 | Needs any open JavaScript dialog closed by hand before it can continue | A6, 2026-12-24 | Full in our tests (P-11, P-25) | Yes, it can accept or dismiss dialogs | Version 1 reports that a dialog is probably open, and never answers one |
+| CC-65 | Takes screenshots of the active tab when the side panel opens. Anthropic can keep a copy of the screenshot that a safety check has seen | A3, A8, 2026-12-24 | Not needed for our tools | No | Different. No picture without a request, and none until the user turns pictures on |
+| CC-66 | Anthropic advises against using it for finances, legal papers, medical data and other people's data, and suggests a separate browser profile. Its agreement for health data does not cover it | A3, A6, 2026-12-24 | Not a browser function | Its documentation advises against the regular profile | Version 1: our guide gives the same advice. We offer no agreement for any kind of data |
+| CC-67 | Shows the state of the connection, lets the user reconnect, and after a broken connection looks at the page before it repeats an action | A6, A9 (version 2.1.319), 2026-12-24 | Full | No | Version 1: status in Firefox and as a tool, a new connection by itself, and "unknown" for a step that may have run |
 
 ### Requirements and administration
 
 | ID | Claude in Chrome today | Source, date read | Firefox add-on | Mozilla's server | Our answer |
 | - | - | - | - | - | - |
-| CC-57 | Needs a paid Claude plan and a claude.ai sign-in. API keys, Amazon Bedrock, Google Cloud and Microsoft Foundry are not supported | A1, A6, 2026-12-24 | Full. An add-on needs no account | No account | Version 1 needs no account of ours. The AI client has its own terms |
-| CC-58 | Runs in Chrome on the desktop, not on mobile and not with WSL | A1, A6, 2026-12-24 | Partly. Firefox for Android has no native messaging (F4) | Desktop, and Android through a cable | Version 1: Firefox 153 or newer on Linux. macOS and Windows later. No Android |
-| CC-59 | Administrators allow or block sites, switch the extension on or off and set roles | A2, A5, 2026-12-24 | Partly. Firefox can hand an add-on settings from an administrator | No | Later |
-| CC-60 | Can be deployed by an organisation | A5, 2026-12-24 | Full, once the add-on is signed | No | Later |
-| CC-61 | Collects feedback and reports of suspected prompt injection | A3, A4, 2026-12-24 | Not a browser function | Mozilla's Bugzilla | GitHub issues, and private reports for security. See [CONTRIBUTING.md](CONTRIBUTING.md) |
+| CC-57 | Needs a paid Claude plan and a claude.ai sign-in, with the same account and organisation in the extension and in Claude Code. API keys, long-lived tokens, Amazon Bedrock, Google Cloud and Microsoft Foundry are not supported | A1, A6, 2026-12-24 | Full. An add-on needs no account | No account | Version 1 needs no account of ours. The AI client has its own terms |
+| CC-58 | Runs in Chrome on the desktop, with Claude Code also in other Chromium browsers ([section 2](#2-sources)). Not on mobile and not with WSL. Claude Code needs version 1.0.36 of the extension or later | A1, A6, 2026-12-24 | Partly. Firefox for Android has no native messaging (F4) | Desktop, and Android through a cable | Version 1: Firefox 153 or newer on Linux. macOS and Windows later. No Android |
+| CC-59 | Administrators allow or block sites, switch the extension on or off and set roles. A link, form or script on an allowed page can still reach a blocked site, and localhost may still work | A2, A5, 2026-12-24 | Full for switching the add-on on or off and for lists of sites, through Firefox's own policies (F11, `policies-schema.json`). No for roles | No | Later. What Firefox's policies already do needs no work of ours |
+| CC-60 | Can be deployed by an organisation | A5, 2026-12-24 | Full for the add-on, once it is signed. The helper and our server need a deployment of their own | No | Later |
+| CC-61 | Collects feedback and reports of suspected prompt injection | A3, A4, 2026-12-24 | Not a browser function | Mozilla's Bugzilla | Different. GitHub issues, and private reports for security. See [CONTRIBUTING.md](CONTRIBUTING.md) |
+| CC-68 | Takes up room in the model's context when it is on by default, because its tools and instructions stay loaded | A6, 2026-12-24 | The same is true of every set of tools | The same | Version 1 keeps the set of tools small and publishes its size |
+| CC-69 | An organisation that fixes the list of MCP servers blocks it in the terminal, unless a setting allows it | A10, 2026-12-24 | Not a browser function. Our server would have to be on that list | The same | Not ours. Our guide will say so |
+| CC-70 | Its documentation gives a reason for each browser permission it asks for | A1, 2026-12-24 | Full | Not an add-on | Version 1, in the guide and in the notes for Mozilla's reviewers |
+| CC-71 | Cowork also has a browser of its own, and the user sets which of the two is preferred | A8, 2026-12-24 | Not a browser function | No | Not ours. Who has several browser tools tells the client which one to use |
 
 ## 4. Experiments
 
@@ -241,17 +264,17 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 
 ## 5. What this means for the design
 
-1. Type by inserting text, submit forms by pressing their button, and open new-tab links from the add-on. (P-04, P-05)
+1. Type by inserting text, submit forms by pressing their button, and open new-tab links from the add-on. Insert text only from the add-on's own script. Firefox announces such text to the page before it is inserted, which rich text editors rely on, and does not do so for a script in the page. (P-04, P-05; F11, `EditorBase.cpp`)
 2. Say clearly when a page may have ignored an action. Never report success because an event was sent. (P-02)
-3. Two locks per site: Firefox's permission and the add-on's own rule. Check both at every step, also after redirects. (P-07, P-09)
-4. Tie each action and each approval to one exact document. This needs Firefox 153 or newer. (P-10, F8)
+3. Two locks per site: Firefox's permission and the add-on's own rule. Check both at every step, also after redirects. While screenshots are on, Firefox's lock is open for every site, and only our rule is left. (P-07, P-09, P-13)
+4. Tie each script and each approval to one exact document. This needs Firefox 153 or newer. An old document can come back when the user goes back, so an approval must end when the page is left. Screenshots, navigation and closing work on a tab, not on a document: check the document before and after. (P-10, F4, F8)
 5. Report frames that were left out. (P-08)
-6. Make screenshots a separate choice, and cover what the user has not allowed. (P-13, P-15)
+6. Make screenshots a separate choice, and cover what the user has not allowed. Firefox also has a narrower way: since version 126 an add-on may take a picture of the tab in front after the user has pressed its button, without access to all sites. It cannot serve tabs in the background. (P-13, P-15, F4)
 7. Clean addresses as well as text. (P-06)
 8. Treat a lost connection as "outcome unknown". Never repeat a step that may have changed something. (P-18)
 9. Keep the state that must survive outside the background script's memory. (P-20, P-21)
 10. Keep every message to the add-on below 1 MB. (P-17)
-11. Tell Firefox, through its data consent, that page content leaves the add-on. Mozilla counts data given to a local program as transmitted, even though it stays on the computer. (F5, F6)
+11. Tell Firefox, through its data consent, what leaves the add-on: page content, and also the addresses of pages and what is done there. Mozilla counts data given to a local program as transmitted, even though it stays on the computer. (F5, F6)
 12. Type several lines step by step, read the field back, and report any difference. (P-22, P-23)
 13. Expect a click to stay unanswered while a dialog is open. Report it as unknown, with the likely reason. (P-25)
 14. In background tabs, wait for changes in the page, not for timers. (P-24)
@@ -261,5 +284,29 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 - How many real sites ignore input that is not from the user. [Measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored) in the definition says how it will be measured.
 - Whether Google Docs, which draws its own text, accepts inserted text.
 - Whether Mozilla will sign this add-on. Mozilla's policies allow native messaging and all-sites access under conditions (F5), but only a submission settles it. No submission has been made.
-- How Snap and Flatpak builds of Firefox start the helper.
+- Whether Snap and Flatpak builds of Firefox can start the helper. Firefox's source has code for it, but in release 162.0.3 both of its switches are off (F11, `StaticPrefList.yaml`). We do not know whether the packages turn them on. The page of a similar add-on, FoxWright, says that such packages usually cannot start its helper ([section 7](#7-others-with-the-same-aim)).
 - Behaviour on Windows and macOS.
+
+## 7. Others with the same aim
+
+Many people are working on this. On 2026-12-24 a search for the words firefox, mcp and extension on GitHub gave more than 100 projects. By their own descriptions, several dozen of them let an AI client use the user's own Firefox. We read the pages of a few and **tried none**, so this section compares descriptions, not behaviour. If something here is wrong or out of date, please open an issue.
+
+**The closest one we found is [FoxWright](https://addons.mozilla.org/firefox/addon/foxwright/)**, version 0.9.1 of 2026-12-18. We read its page in Mozilla's store and, in the public code that this page links to, the `README.md` and a few files of the same version. The last column of the table says where each point stands.
+
+| Point | FoxWright | Our plan | Where it stands |
+| - | - | - | - |
+| Where it works | Everyday Firefox 152 or newer on macOS, Linux and Windows, listed in Mozilla's store. It says that Firefox installed as a Snap or Flatpak package usually cannot start its helper | Firefox 153 or newer on Linux. Nothing exists yet | Store page, `README.md` |
+| What it can do | Most of our version 1, and much of what we plan for later: uploads, console, network requests, recordings, several steps in one call, several Firefox profiles at once | See [DEFINITION.md](DEFINITION.md#5-version-1) | Store page, `README.md` |
+| Asking per site | In its own window: deny, this session, one hour, always, each also as "read only" | In its own window: once, this session, always, never | Store page |
+| Opening all sites | The user can switch to "Allow all sites" | No such switch | `README.md` |
+| Firefox's own permission | Asks for access to all sites at installation. The user can take it away in Firefox's settings, for one site or for all. Until then its own rules are the only lock | Site by site from the start, as a second lock, except while screenshots are on | Store page |
+| Question before sending, buying or deleting | Can be turned on. Off at first | On from the start | Store page, `src/background/state.js` |
+| Private fields | Leaves out the values of password, card and code fields | The same aim | Store page for passwords, `src/content/secrets.ts` for the rest |
+| Input that a page sees as real | Optional, when Firefox is started with remote control | Later, as "precise mode" | Store page |
+| How well it does | Its author reports 17 of 17 tasks finished with Claude Code on 2026-11-08, one run each, with an earlier version and all sites approved beforehand | Nothing measured | `README.md` |
+
+Two others are used more, by the store's count of daily users that day. [Browser Control MCP](https://addons.mozilla.org/firefox/addon/browser-control-mcp/) (2,153) manages tabs and reads pages, and does not click or type. [ClaudeCodeBrowser](https://addons.mozilla.org/firefox/addon/claudecodebrowser/) (3,736) clicks and types, and asks for access to all sites at installation.
+
+**Mozilla has an assistant of its own.** Smart Window is an optional part of Firefox, in beta. It works with the tabs and the history that the user shares with it. Mozilla's post announces help with filling in forms. It does not mention other actions in pages, or a way for an outside client such as Claude Code to connect (F12).
+
+What we conclude from this is in [DEFINITION.md](DEFINITION.md#4-what-we-compare-ourselves-with).
