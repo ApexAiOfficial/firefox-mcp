@@ -10,8 +10,8 @@ These pages say what we want, what we found out, how it should be built, and how
 
 | Part | Status on 2026-12-24 |
 | - | - |
-| Assessment of Claude in Chrome and of Firefox | Done, with 27 experiments in Firefox 162. A trial in a visible window and with Firefox 153 is still to come |
-| Definition, blueprint, specification, plan | Written and checked inside the project. Nobody outside has reviewed them yet. Open for comments |
+| Assessment of Claude in Chrome and of Firefox | Done, with 29 experiments in Firefox 162. A trial in a visible window and with Firefox 153 is still to come |
+| Definition, blueprint, specification, plan | Written and checked inside the project. AI models from outside the project have checked the facts, how often the user is asked, and the specification with this plan. What we accepted of it is worked in. No person outside has reviewed them yet. Open for comments |
 | Add-on, helper, server | Not started |
 
 ## Reading order

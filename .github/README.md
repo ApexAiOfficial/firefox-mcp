@@ -5,7 +5,7 @@
 - **[Why:](#how-it-compares)** Claude in Chrome does this for Chrome. In your everyday Firefox, only independent add-ons offer that, not Anthropic or Mozilla.
 - **[The closest:](#others-with-the-same-aim)** FoxWright, by its description, does most of this. We want stricter permissions.
 - **[Our aim:](#how-it-will-work)** every site starts closed. Big steps our rules recognise, such as buying or deleting, ask first.
-- **[Today:](#what-exists-today)** our plan (187 requirements, 27 finished experiments). The code is Mozilla's MCP server, unchanged. That server works, normally in a separate Firefox.
+- **[Today:](#what-exists-today)** our plan (187 requirements, 29 finished experiments). The code is Mozilla's MCP server, unchanged. That server works, normally in a separate Firefox.
 - **[Next:](#roadmap)** a code folder with tests, then a trial in a visible Firefox. [You can help](#help-wanted) without code.
 
 ## What exists today
@@ -14,7 +14,7 @@
 
 | Document | What is in it |
 | - | - |
-| [Assessment](../docs/own-firefox/ASSESSMENT.md) | What Claude in Chrome does, in 71 points with sources and our answers. 27 experiments on what a Firefox add-on can do |
+| [Assessment](../docs/own-firefox/ASSESSMENT.md) | What Claude in Chrome does, in 71 points with sources and our answers. 29 experiments on what a Firefox add-on can do |
 | [Definition](../docs/own-firefox/DEFINITION.md) | 14 promises for version 1 with their known limits, 8 things we refuse to build, and how we will test our claims |
 | [Blueprint](../docs/own-firefox/BLUEPRINT.md) | The parts, what each may do, and 22 threats with our answers |
 | [Specification](../docs/own-firefox/SPEC.md) | 187 requirements, each with the test it will have to pass |
@@ -51,7 +51,7 @@ The server and the helper are two small programs on your computer. The AI client
 1. **Firefox itself will keep each site closed until you open it:** once, for this session, or always. The add-on will check its own list as well. Screenshots need Firefox's permission for all sites, so while they are on, only that list protects the others. They will be off at first. ([The two locks](../docs/own-firefox/BLUEPRINT.md#the-two-locks))
 2. **There will be no "allow all sites",** no mode that skips the questions, and no tool that runs scripts written by the AI model. ([What we say no to](../docs/own-firefox/DEFINITION.md#what-we-say-no-to))
 3. **Big steps that our rules recognise will always ask,** such as buying, sending, publishing or deleting. The rules will be published, and they will miss some. ([Big steps](../docs/own-firefox/SPEC.md#9-big-steps))
-4. **A site that you always allow will still ask in each new session** before the agent first clicks, types or scrolls there, because every step can hand something over. Reading, opening the start page, going back or forward and loading again will not ask. ([Site rules](../docs/own-firefox/SPEC.md#7-site-rules))
+4. **A site that you always allow will still ask in each new session** before the agent first clicks, types or scrolls there, because every step can hand something over. If the agent has read another site since, it will ask again before the agent enters text of its own there or opens an address that no page offered. Reading, opening the start page, going back or forward, loading again, and showing or closing a tab will not ask. ([Site rules](../docs/own-firefox/SPEC.md#7-site-rules))
 5. **Private fields will be taken out.** Passwords, card numbers and one-time codes that our rules recognise will not reach the AI client. ([Private fields](../docs/own-firefox/SPEC.md#10-private-fields))
 6. **It will be local, visible and stoppable.** No online service of ours, no telemetry, marked tabs, and one button that stops every further step. A step already handed to a page cannot be called back. What the agent reads still goes to the AI provider you use. ([Our principles](../docs/own-firefox/DEFINITION.md#6-principles-that-do-not-change))
 

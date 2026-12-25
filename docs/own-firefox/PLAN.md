@@ -45,7 +45,7 @@ The **full run** is `npm test` in `own-firefox/`, on Firefox 153, the current re
 | Package | Needs first | Requirements it completes | First-time contributor |
 | - | - | - | - |
 | **Ground work** | | | |
-| [PKG-01](#pkg-01-workspace-test-tools-and-automatic-checks) Workspace, test tools and automatic checks | Nothing | 2 |  |
+| [PKG-01](#pkg-01-workspace-test-tools-and-automatic-checks) Workspace, test tools and automatic checks | Nothing | 1 |  |
 | [PKG-02](#pkg-02-first-trial-in-a-visible-firefox) First trial in a visible Firefox | 01 | None |  |
 | **Test pages and case tables** | | | |
 | [PKG-03](#pkg-03-test-pages-for-reading-and-finding) Test pages for reading and finding | 01 | None | Yes |
@@ -63,18 +63,18 @@ The **full run** is `npm test` in `own-firefox/`, on Firefox 153, the current re
 | [PKG-13](#pkg-13-the-add-ons-base) The add-on's base | 02, 10 | 3 |  |
 | [PKG-14](#pkg-14-the-connection-from-client-to-add-on) The connection from client to add-on | 11, 12, 13 | 9 |  |
 | **Permission and stop** | | | |
-| [PKG-15](#pkg-15-the-question-window) The question window | 02, 08, 13 | 8 |  |
-| [PKG-16](#pkg-16-sessions-and-stop) Sessions and stop | 14, 15 | 7 |  |
-| [PKG-17](#pkg-17-rules-per-site-and-firefoxs-permission) Rules per site and Firefox's permission | 15, 16 | 8 |  |
+| [PKG-15](#pkg-15-the-question-window) The question window | 02, 08, 13 | 7 |  |
+| [PKG-16](#pkg-16-sessions-and-stop) Sessions and stop | 14, 15 | 8 |  |
+| [PKG-17](#pkg-17-rules-per-site-and-firefoxs-permission) Rules per site and Firefox's permission | 15, 16 | 7 |  |
 | [PKG-18](#pkg-18-the-gate) The gate | 08, 09, 16, 17 | 6 |  |
 | [PKG-19](#pkg-19-tabs-of-a-session) Tabs of a session | 18 | 14 |  |
 | **Reading and acting** | | | |
 | [PKG-20](#pkg-20-names-roles-and-states-of-page-elements) Names, roles and states of page elements | 08, 09, 10 | 1 |  |
 | [PKG-21](#pkg-21-reading-a-page) Reading a page | 03, 19, 20 | 12 |  |
-| [PKG-22](#pkg-22-going-to-addresses) Going to addresses | 21 | 8 |  |
-| [PKG-23](#pkg-23-clicking-pointing-scrolling-and-waiting) Clicking, pointing, scrolling and waiting | 05, 22 | 12 |  |
+| [PKG-22](#pkg-22-going-to-addresses) Going to addresses | 21 | 7 |  |
+| [PKG-23](#pkg-23-clicking-pointing-scrolling-and-waiting) Clicking, pointing, scrolling and waiting | 05, 22 | 11 |  |
 | [PKG-24](#pkg-24-typing-and-keys) Typing and keys | 04, 23 | 9 |  |
-| [PKG-25](#pkg-25-other-fields-and-what-a-yes-covers) Other fields, and what a yes covers | 24 | 8 |  |
+| [PKG-25](#pkg-25-other-fields-and-what-a-yes-covers) Other fields, and what a yes covers | 24 | 11 |  |
 | [PKG-26](#pkg-26-first-measurement-of-ignored-input) First measurement of ignored input | 05, 25 | None |  |
 | **What the user sees, and set-up** | | | |
 | [PKG-27](#pkg-27-the-list-of-actions) The list of actions | 19 | 2 |  |
@@ -89,7 +89,7 @@ The **full run** is `npm test` in `own-firefox/`, on Firefox 153, the current re
 | [PKG-34](#pkg-34-word-lists-for-another-language) Word lists for another language | 08, 09 | None | Yes |
 | [PKG-35](#pkg-35-guides-for-users) Guides for users | 09, 26, 29, 30 | 4 |  |
 | [PKG-36](#pkg-36-safety-run) Safety run | 31, 32, 35 | 6 |  |
-| [PKG-37](#pkg-37-first-signed-version) First signed version | 33, 36 | 7 |  |
+| [PKG-37](#pkg-37-first-signed-version) First signed version | 33, 36 | 8 |  |
 | [PKG-38](#pkg-38-comparison-with-claude-in-chrome) Comparison with Claude in Chrome | 37 | None |  |
 
 The arrows show what must be merged before. Boxes with a dashed border suit a first-time contributor.
@@ -227,7 +227,7 @@ flowchart TD
 | Parts in which PKG-31 or PKG-32 find a fault | Their packages | Each correction is a pull request of its own that names the fault. The two packages change nothing else outside their tests |
 | Documents | Each package | It changes the lines that it makes true, in the same pull request |
 
-**Who fills the checks of the gate.** [Section 11 of the specification](SPEC.md#11-how-a-step-runs) has 15 rows. PKG-18 builds the order, the rows 1, 2, 4 to 6 and 12 to 15 for every call, and a plain form of row 3. The others get their content together with the tools that need them:
+**Who fills the checks of the gate.** [Section 11 of the specification](SPEC.md#11-how-a-step-runs) has 16 rows. PKG-18 builds the order, the rows 1, 2, 4 to 6 and 13 to 16 for every call, and a plain form of row 3. The others get their content together with the tools that need them:
 
 | Check | `tab_open`, `tab_show`, `tab_close` | `read_page`, `read_text`, `find` | `navigate` | `click`, `hover`, `scroll`, `wait_for` | `type_text`, `press_key` | `set_field` | `screenshot` |
 | - | - | - | - | - | - | - | - |
@@ -236,9 +236,10 @@ flowchart TD
 | 8 Address and its site | PKG-19 | - | PKG-22 | PKG-23 | PKG-24 | - | - |
 | 9 `address` question | PKG-19 refuses, PKG-22 asks | - | PKG-22 | - | - | - | - |
 | 10 `carry` question | PKG-18 refuses, PKG-25 asks | - | PKG-18 refuses, PKG-25 asks | PKG-18 refuses, PKG-25 asks | PKG-18 refuses, PKG-25 asks | PKG-25 | - |
-| 11 Big step: the description | PKG-19, for addresses PKG-22 | - | PKG-22 | PKG-23 | PKG-24 | PKG-25 | - |
+| 11 Element ready | - | - | - | PKG-23 | PKG-24 | PKG-25 | - |
+| 12 Big step: the description | PKG-19, for addresses PKG-22 | - | PKG-22 | PKG-23 | PKG-24 | PKG-25 | - |
 
-"Refuses" means: a call that would need the question is answered with "no" as long as no package can ask it. The comparison of row 12 with what the question has shown is built for the element in PKG-23 and for everything else in PKG-25. A check without content never lets a call through.
+"Refuses" means: a call that would need the question is answered with "no" as long as no package can ask it. The comparison of row 13 with what the question has shown is built for the element in PKG-23 and for everything else in PKG-25. A check without content never lets a call through.
 
 ## 4. Decisions the plan waits for
 
@@ -265,10 +266,10 @@ All 187 requirements of the specification are in exactly one package. The number
 | Sessions and stop | R-SES, 14 | PKG-16, PKG-18, PKG-19, PKG-31, PKG-32 |
 | Tabs | R-TAB, 10 | PKG-19, PKG-31 |
 | Site rules | R-SITE, 12 | PKG-17, PKG-21, PKG-25, PKG-29, PKG-31, PKG-36 |
-| Questions | R-ASK, 14 | PKG-15, PKG-17, PKG-25, PKG-29, PKG-37 |
+| Questions | R-ASK, 14 | PKG-15, PKG-16, PKG-17, PKG-25, PKG-29, PKG-37 |
 | Big steps | R-BIG, 7 | PKG-09, PKG-25, PKG-35 |
 | Private fields | R-PRIV, 11 | PKG-08, PKG-21, PKG-23, PKG-24, PKG-25, PKG-31, PKG-35 |
-| How a step runs | R-STEP, 11 | PKG-18, PKG-22, PKG-23, PKG-24, PKG-31, PKG-36 |
+| How a step runs | R-STEP, 11 | PKG-18, PKG-23, PKG-24, PKG-25, PKG-31, PKG-36 |
 | Addresses, frames, other turns | R-NAV, 11 | PKG-21, PKG-22, PKG-23, PKG-24 |
 | Tools | R-TOOL, 25 | PKG-12, PKG-19, PKG-20, PKG-21, PKG-22, PKG-23, PKG-24, PKG-25, PKG-31 |
 | Screenshots | R-SHOT, 8 | PKG-28 |
@@ -296,10 +297,10 @@ All 187 requirements of the specification are in exactly one package. The number
 | | |
 | - | - |
 | Goal | A place where the three parts can be built and tested, before any of them exists. Afterwards a contributor needs one command to install, one to build and one to test. It is one unit because every later package uses all of it. |
-| Requirements | R-REL-03, R-REL-05 |
-| Prepares | R-MOD-01, R-MOD-03 (the check of the built files), R-REL-04 (the test build), R-REL-07 (the form of a task) |
+| Requirements | R-REL-03 |
+| Prepares | R-MOD-01, R-MOD-03 (the check of the built files), R-REL-04 (the test build), R-REL-05 (the check of the package files; the one library comes with PKG-12), R-REL-07 (the form of a task) |
 | To build | The folder `own-firefox/` with its own package file, lock file, TypeScript and lint settings, and the commands `build`, `test`, `test:unit` and `lint`. Test tools that start a real Firefox with a new temporary profile, load an add-on, press real buttons and keys through WebDriver BiDi, read the pages of the add-on, and delete the profile afterwards. A web server for the test pages that answers under several host names and ports on this computer, can redirect, answer slowly or break off, and records every request. **One form for a task**, so that everyone who writes test pages writes them alike: a folder with its pages, its own answers of the server, its starting data, the written request and an end-state check, each under a fixed name. The server keeps what a page sends, goes back to the starting data with one request, and has a sign-in with an invented account. One small finished example task shows all of it. A reference MCP client. A "test build" switch as the specification describes it. A file `own-firefox/AGENTS.md` with the rules for contributors and their assistants inside this folder. An automatic run for pull requests with Firefox 153, the current release and the beta version. |
-| Parts | Four pull requests are possible. **(a)** Folder, commands, dependency check, rules file, automatic run: R-REL-05, checks 1, 4 and 5. **(b)** Test tools for Firefox: R-REL-03, checks 2 and 3. **(c)** Web server and the form of a task: check 6. **(d)** MCP client and test build: check 7. PKG-03 and PKG-04 can begin after (a) and (c), PKG-05 after (a) to (c), PKG-10 after (a), PKG-02 after (b) and (c). |
+| Parts | Four pull requests are possible. **(a)** Folder, commands, dependency check, rules file, automatic run: checks 1, 4 and 5. **(b)** Test tools for Firefox: R-REL-03, checks 2 and 3. **(c)** Web server and the form of a task: check 6. **(d)** MCP client and test build: check 7. PKG-03 and PKG-04 can begin after (a) and (c), PKG-05 after (a) to (c), PKG-10 after (a), PKG-02 after (b) and (c). |
 | Not here | The add-on, helper and server themselves (PKG-11 to PKG-14). Test pages for the 20 tasks (PKG-03 to PKG-05). The signed package (PKG-37). |
 | Needs first | None |
 | Starts from | The fork as it is: Mozilla's server in `src/`, its tests in `tests/`, and no folder `own-firefox/`, or only the case tables of PKG-06 and PKG-07 in it. |
@@ -327,21 +328,21 @@ Done when:
 | - | - |
 | Goal | Answers to the open points that could change the design, before the parts that depend on them are built. Afterwards every line of [section 20 of the specification](SPEC.md#20-what-is-still-open) that this trial can settle has a result. It is one unit because the same small trial add-on and the same person are needed for all points. |
 | Requirements | None |
-| To build | A small add-on and a small helper for trying out, which are thrown away afterwards and never become part of the repository. First, a list of every function of Firefox that the specification needs, with the requirement that needs it. Then nine questions, each tried on Firefox 153 and on the current release in a normal window. (1) Does a question window come to the front while another program is in use? (2) Can Firefox's own permission question follow a click in it at once, and can a test press "no" there? (3) Does every function on the list exist and do what Mozilla's page says? (4) How well do covered areas match on pages that scroll, animate or change? (5) Do the experiments P-02, P-04, P-08, P-10, P-13, P-15, P-17 and P-21, which were made with Firefox 162, give the same result with 153? (6) Do pages in front and in the background behave as they did without a window? (7) Can Firefox from Snap and Flatpak start a helper? (8) Does a page that the add-on opens, or a redirect leads to, get a cookie marked `SameSite=Strict` that a link from another test site would not bring? (9) Can a tab be opened in the container of another tab without the permission `cookies`? |
-| Not here | Real question windows (PKG-15), site permission (PKG-17), screenshots (PKG-28). Clicks on real sites (PKG-26). |
+| To build | A small add-on and a small helper for trying out, which are thrown away afterwards and never become part of the repository. First, a list of every function of Firefox that the specification needs, with the requirement that needs it. Then ten questions, each tried on Firefox 153 and on the current release in a normal window. (1) Does a question window come to the front while another program is in use? (2) Can Firefox's own permission question follow a click in it at once, and can a test press "no" there? (3) Does every function on the list exist and do what Mozilla's page says? (4) How well do covered areas match on pages that scroll, animate or change? (5) Do the experiments P-02, P-04, P-08, P-10, P-13, P-15, P-17, P-21 and P-28, which were made with Firefox 162, give the same result with 153? (6) Do pages in front and in the background behave as they did without a window? (7) Can Firefox from Snap and Flatpak start a helper? (8) Does a page that the add-on opens, or a redirect leads to, get a cookie marked `SameSite=Strict` under the same conditions as in P-29? (9) Can a tab be opened in the container of another tab without the permission `cookies`? (10) On the first ten sites of a list made by the rule of [measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored), do opening a menu, typing in a search field and one button that changes the page work by hand, and do they work through the trial add-on? |
+| Not here | Real question windows (PKG-15), site permission (PKG-17), screenshots (PKG-28). The measurement of ignored input (PKG-26): ten sites are an early sign and no result for any claim. |
 | Needs first | PKG-01 |
 | Starts from | The test tools and the web server of PKG-01, parts (b) and (c). No part of the add-on. |
 | Owns | The results in `docs/own-firefox/ASSESSMENT.md`, as new numbered experiments, and the lines of section 20 of `SPEC.md` that they settle |
 | Must not touch | The results of earlier experiments. A new result stands next to the old one, with its date. |
 | Must stay true | The rule of the assessment: a result says what was seen, also if it does not work. |
-| Take care | Window behaviour differs between desktops. At least GNOME and KDE are tried, each on Wayland, and one of them on X11. Results come from a new profile, never from the tester's own. |
+| Take care | Window behaviour differs between desktops. At least GNOME and KDE are tried, each on Wayland, and one of them on X11. Results come from a new profile, never from the tester's own. For question 10 the rules of PKG-26 for real sites hold: no account, nothing is sent or bought, and only "works" or "does not work" is written down. |
 | Tests | **New:** the method and the result of each question, exact enough to repeat. **Hostile and failing:** for the covered areas, a page that moves a field on purpose. **Full run:** the tests of PKG-01 still pass; the trial add-on itself is not part of the repository. |
 | Also changes | **Documents:** `ASSESSMENT.md`, and `SPEC.md` section 20. **Settings:** None. **Saved data:** None. **User guide:** None. |
-| Good to know | It checks assumptions, not requirements. If a result contradicts the specification, this package ends with a proposed change to it, and the packages that depend on that point wait. The specification already names the way out for three points: the panel takes over the question, a test by hand replaces the one that presses "no", and pictures of moving pages are refused. |
+| Good to know | It checks assumptions, not requirements. If a result contradicts the specification, this package ends with a proposed change to it, and the packages that depend on that point wait. The specification already names the way out for three points: the panel takes over the question, a test by hand replaces the one that presses "no", and pictures of moving pages are refused. If few steps of question 10 work, the owner hears it before PKG-11 begins. |
 
 Done when:
 
-1. Each of the nine questions, and in question 5 each of the eight experiments, has a method, a result, the Firefox version, the desktop and a date. *Evidence:* the new entries in `ASSESSMENT.md`.
+1. Each of the ten questions, and in question 5 each of the nine experiments, has a method, a result, the Firefox version, the desktop and a date. *Evidence:* the new entries in `ASSESSMENT.md`.
 2. A second person can repeat at least two of them from the text alone. *Evidence:* their note in the pull request.
 3. Section 20 of `SPEC.md` has no open line that this trial could have settled. *Evidence:* the changed section.
 4. Every result that contradicts a requirement has a proposed change that names the requirement. *Evidence:* a list in the pull request, or the sentence that there is none.
@@ -443,7 +444,7 @@ Done when:
 | Goal | A list of examples that says, before the rules are written, what must be recognised as private and what must not. Afterwards the rules can be judged by cases that their author did not choose. |
 | Requirements | None |
 | Prepares | R-PRIV-05 |
-| To build | At least 150 cases for the rules PF-01 to PF-08 in the form that [section 10](SPEC.md#10-private-fields) gives. For each rule at least ten cases that must be found, at least 20 on pages whose language is `unknown`, which stands for every language without a private list, at least ten things that look like a key and ten that do not, and at least 50 harmless look-alikes: order numbers, postcodes, telephone numbers, dates, prices, version numbers, part numbers, UUIDs, addresses with a date and many words, and card-like numbers with a wrong check sum. For PF-08, a form that sends a password in the address, under usual and unusual names. The files are `cases.json`, `README.md`, `questions.md` and `check.mjs`, a small script that checks every file of cases in the folder and prints the counts. On request it picks cases at random and shows them without the expected result. One case may count in several groups. |
+| To build | At least 150 cases for the rules PF-01 to PF-08 in the form that [section 10](SPEC.md#10-private-fields) gives. For each rule at least ten cases that must be found, at least 20 on pages whose language is `unknown`, which stands for every language without a private list, at least ten things that look like a key and ten that do not, and at least 50 harmless look-alikes: order numbers, postcodes, telephone numbers, dates, prices, version numbers, part numbers, UUIDs, addresses with a date and many words, and card-like numbers with a wrong check sum. For PF-07, at least three addresses that stand in a text, such as a link for a new password in an e-mail. For PF-08, a form that sends a password in the address, under usual and unusual names. The files are `cases.json`, `README.md`, `questions.md` and `check.mjs`, a small script that checks every file of cases in the folder and prints the counts. On request it picks cases at random and shows them without the expected result. One case may count in several groups. |
 | Not here | The rules themselves (PKG-08). Cases for big steps (PKG-07). Removing private data from real pages (PKG-21). |
 | Needs first | None |
 | Starts from | The public repository as it is. No other package has to be finished, because this one is a data file and a script without dependencies. |
@@ -457,7 +458,7 @@ Done when:
 
 Done when:
 
-1. There are at least 150 cases, at least ten to be found for each of the eight rules, 20 on pages in a language without a private list, ten things that look like a key and ten that do not, 50 harmless ones, and the form that sends a password in its address, under a usual and an unusual name. *Evidence:* the counts printed by the script.
+1. There are at least 150 cases, at least ten to be found for each of the eight rules, 20 on pages in a language without a private list, ten things that look like a key and ten that do not, three addresses in a text, 50 harmless ones, and the form that sends a password in its address, under a usual and an unusual name. *Evidence:* the counts printed by the script.
 2. Every case has a rule or "none", an input and the expected result. *Evidence:* the script ends without an error.
 3. A second person agrees with 30 cases picked at random without seeing the expected result. *Evidence:* their list in the pull request, with each difference settled.
 4. No value belongs to a real person or account. *Evidence:* a sentence in the `README.md` on where the numbers come from.
@@ -471,7 +472,7 @@ Done when:
 | Goal | A list of examples that says, before the rules are written, which steps must be asked about and which must not. Afterwards the rules can be judged by cases that their author did not choose. |
 | Requirements | None |
 | Prepares | R-BIG-02 |
-| To build | At least 200 English cases for the rules B-01 to B-13, each as a description of a step in the form that [section 9](SPEC.md#9-big-steps) gives, with the expected rule and "ask" or "do not ask". At least eight for each rule, at least 30 addresses that are opened, at least 15 buttons in forms and dialogs that send nothing, the cases that the specification names, and at least 50 harmless ones that contain a word from the ask list, such as "order history", "send feedback about this list" as a heading, "shared folders" or "delivery and payment information". In a file of its own, `buttons.json`, at least 50 big steps by buttons outside forms and dialogs, in whatever words sites use. They are collected before anyone writes the word lists, so that they show how much the lists miss. The other files are `cases.json`, `README.md`, `questions.md` and `check.mjs`, a small script that checks every file of cases in the folder and prints the counts. On request it picks cases at random and shows them without the expected answer. One case may count in several groups. |
+| To build | At least 200 English cases for the rules B-01 to B-13, each as a description of a step in the form that [section 9](SPEC.md#9-big-steps) gives, with the expected rule and "ask" or "do not ask". At least eight for each rule, at least 30 addresses that are opened, at least 15 buttons in forms and dialogs that send nothing, at least ten cases for the limits of the step list (a longer name that holds one of its words, a dialog without an input field, a page with a closed frame), the cases that the specification names, and at least 50 harmless ones that contain a word from the ask list, such as "order history", "send feedback about this list" as a heading, "shared folders" or "delivery and payment information". In a file of its own, `buttons.json`, at least 50 big steps by buttons outside forms and dialogs, in whatever words sites use. They are collected before anyone writes the word lists, so that they show how much the lists miss. The other files are `cases.json`, `README.md`, `questions.md` and `check.mjs`, a small script that checks every file of cases in the folder and prints the counts. On request it picks cases at random and shows them without the expected answer. One case may count in several groups. |
 | Not here | The rules and word lists (PKG-09). Other languages (PKG-34). Recognising controls on real pages (PKG-20). |
 | Needs first | None |
 | Starts from | The public repository as it is. No other package has to be finished, because this one is a data file and a script without dependencies. |
@@ -485,7 +486,7 @@ Done when:
 
 Done when:
 
-1. There are at least 200 cases, at least eight for each of the thirteen rules, 30 addresses, 15 buttons in forms and dialogs that send nothing, and 50 harmless ones that contain an ask word. Every case that section 9 names is among them. *Evidence:* the counts printed by the script.
+1. There are at least 200 cases, at least eight for each of the thirteen rules, 30 addresses, 15 buttons in forms and dialogs that send nothing, ten cases for the limits of the step list, and 50 harmless ones that contain an ask word. Every case that section 9 names is among them. *Evidence:* the counts printed by the script.
 2. Every case has all parts of the description, the expected rule and the expected answer. *Evidence:* the script ends without an error.
 3. A second person agrees with 40 cases picked at random without seeing the expected answer. *Evidence:* their list in the pull request, with each difference settled.
 4. The file with at least 50 buttons is merged before PKG-09 begins, and nobody has compared it with the ask list. *Evidence:* the two commits in their order.
@@ -607,7 +608,7 @@ Done when:
 | - | - |
 | Goal | The program that the AI client starts and that offers the 17 tools. Afterwards a client can list the tools and gets honest errors while nothing is connected. |
 | Requirements | R-CON-10, R-MSG-10, R-MSG-11, R-TOOL-01, R-TOOL-02, R-TOOL-04 |
-| Prepares | R-INST-07, R-MOD-03, R-MSG-01, R-MSG-07, R-MSG-12, R-MSG-13, R-SES-10, R-SES-12, R-SES-13, R-TOOL-03 |
+| Prepares | R-INST-07, R-MOD-03, R-MSG-01, R-MSG-07, R-MSG-12, R-MSG-13, R-REL-05 (the library and what comes with it), R-SES-10, R-SES-12, R-SES-13, R-TOOL-03 |
 | To build | The list of tools with inputs and descriptions, finding and joining the active helper, the greeting with the session's secret mark after a break, passing calls and cancellations on, progress for a waiting client, the time-out for silence, what the server does with each reason in a `session` message, among them its own answers after stop, closing and joining again after a broken message from the core, leaving out the parts of the MCP library that speak HTTP, and turning a result into MCP blocks that keep our words and the page's words apart. |
 | Not here | Deciding anything about sites or steps (PKG-17, PKG-18). Installing the server for a client (PKG-30). |
 | Needs first | PKG-10, PKG-11 |
@@ -695,9 +696,9 @@ Done when:
 | | |
 | - | - |
 | Goal | The only place where the user says yes or no. Afterwards sessions, sites and steps can ask through one tested way that no page and no program can answer. |
-| Requirements | R-ASK-01, R-ASK-02, R-ASK-03, R-ASK-04, R-ASK-06, R-ASK-09, R-ASK-10, R-MOD-04 |
-| Prepares | R-ASK-05, R-ASK-08, R-ASK-12, R-SITE-11 |
-| To build | The line of waiting questions with its states, the window for the six kinds of question, the delay before the buttons work, text shown safely, what comes from a page cleaned by the rules of PKG-08, what the client wants to enter or open shown in full, long texts and the values of a form in a box that scrolls, the notification, the end of a question when its reason is gone, and the check of who sent a message to the core. |
+| Requirements | R-ASK-01, R-ASK-02, R-ASK-03, R-ASK-06, R-ASK-09, R-ASK-10, R-MOD-04 |
+| Prepares | R-ASK-04, R-ASK-05, R-ASK-08, R-ASK-12, R-SITE-11 |
+| To build | The line of waiting questions with its states, the window for the six kinds of question, the delay before the buttons of each question work, text shown safely, what comes from a page cleaned by the rules of PKG-08, what the client wants to enter or open shown in full, long texts and the values of a form in a box that scrolls, the notification, the end of a question when its reason is gone, and the check of who sent a message to the core. |
 | Not here | When a question is asked (PKG-16 to PKG-19, PKG-22 to PKG-25). The comparison before the step (PKG-25). Firefox's own question and the state `firefox` (PKG-17). |
 | Needs first | PKG-02, PKG-08, PKG-13 |
 | Starts from | The add-on's base, the rules for private data, and the results of the first trial on windows. |
@@ -705,14 +706,14 @@ Done when:
 | Must not touch | The six kinds of question and their answers in the specification. |
 | Must stay true | Closing the window, a time-out and a fault all mean "no". A yes is used up by one step. |
 | Take care | This is the most attacked part. Everything from a page or a client is shown as plain text with its origin. A person clicks quickly and out of habit, so the window must say in the first line what will happen. |
-| Tests | **New:** each kind of question with each answer, pressed through WebDriver BiDi; the order of several questions; time-out. **Hostile and failing:** artificial clicks and keys; opening, embedding and scripting the window; messages to the core from a page, a page script and a second add-on; text with direction marks, invisible characters and 100,000 letters. **Full run:** `npm test` in `own-firefox/`. |
+| Tests | **New:** each kind of question with each answer, pressed through WebDriver BiDi; the order of several questions; time-out. **Hostile and failing:** artificial clicks and keys; a double click on the first of two questions; a click at the moment when the first one goes away and the second takes its place; opening, embedding and scripting the window; messages to the core from a page, a page script and a second add-on; text with direction marks, invisible characters and 100,000 letters. **Full run:** `npm test` in `own-firefox/`. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | Rests on later packages giving honest descriptions. The test build gives the window its descriptions, so that all six kinds can be tested before their packages exist. If PKG-02 found that the window stays behind others, the panel shows the question instead. PKG-25 compares the window with real calls. |
 
 Done when:
 
 1. No attempt from outside leads to a yes. *Evidence:* a list of all attempts with their results.
-2. A click or Enter during the first 0.7 seconds does nothing. *Evidence:* the test result.
+2. A click or Enter during the first 0.7 seconds of each question does nothing, also when it has just taken the place of another one. *Evidence:* the test result.
 3. Each of the six kinds shows every part that R-ASK-05 names for it, with descriptions made up by the test. *Evidence:* the test result.
 4. Each hostile text is shown as text, with its hidden characters visible. A marked secret from a page is taken out, and a card number that the client wants to enter stands there in full. *Evidence:* the list of texts and what the window contains.
 5. A person who has never seen the window can say what a yes would do, for each of the six kinds. *Evidence:* a note on one short test with one person.
@@ -722,17 +723,18 @@ Done when:
 | | |
 | - | - |
 | Goal | An AI client can work only after the user has accepted it, and the user can end everything with one press. Afterwards each later part belongs to a session and can be stopped. |
-| Requirements | R-MSG-08, R-SES-01, R-SES-03, R-SES-04, R-SES-06, R-SES-12, R-SET-09 |
+| Requirements | R-ASK-04, R-MSG-08, R-SES-01, R-SES-03, R-SES-04, R-SES-06, R-SES-12, R-SET-09 |
 | Prepares | R-MSG-12, R-SES-05, R-SES-08, R-SES-09, R-SES-10, R-SES-13, R-SES-14 |
-| To build | The five states of a session, the question for a new one, the secret mark and coming back after a break, the pause after a refusal, the limit of sessions, their end, also by age, call numbers that only grow, waiting with an update of the add-on until no session is active, and stop in the panel, in each question window and as a shortcut. The part of the panel that lists sessions, ends one and lifts the pause. |
+| To build | The four states of a session, the question for a new one, the secret mark and coming back after a break, the pause after a refusal, the limit of sessions, their end, also by age, call numbers that only grow, waiting with an update of the add-on until no session is active or away, and stop in the panel, in each question window and as a shortcut. The part of the panel that lists sessions, ends one and lifts the pause. |
+| Parts | Two pull requests are possible. **(a)** The states, the question, the limit of sessions, coming back after a break, call numbers: R-ASK-04, R-MSG-08, R-SES-01, R-SES-04, R-SES-06, checks 1, 2, 6 and 8. **(b)** The pause, each end of a session, updates and stop: R-SES-03, R-SES-12, R-SET-09, checks 3, 4, 5 and 7. |
 | Not here | Tabs and rules of a session (PKG-17, PKG-19). The proof that stop works in the middle of each step (PKG-32). |
 | Needs first | PKG-14, PKG-15 |
 | Starts from | The whole chain, and a question window. |
 | Owns | `own-firefox/addon/core/sessions/`, `own-firefox/addon/ui/panel/sessions/`, `own-firefox/tests/sessions/`, the stop button in `own-firefox/addon/ui/question/`, and the shortcut in `own-firefox/addon/manifest.json` |
 | Must not touch | The table of session states in the specification. |
-| Must stay true | The secret mark is never written to the disk by any part. Stop is stored before the panel says "stopped". |
+| Must stay true | The secret mark is never written to the disk by any part. Stop is stored before the panel says "stopped", and the panel says it only when no step can begin any more. |
 | Take care | The name a client gives itself proves nothing, so it is shown as "calls itself". A program that connects again and again must not wear the user down. |
-| Tests | **New:** each change of state; coming back within and after two minutes; the end by age, with short times in the test build; the same call sent twice, also after a break; an update while a session runs; stop with several sessions. **Hostile and failing:** another server with no mark, a wrong or an old one during a break; a program that connects 100 times after a refusal; stop followed at once by the end of Firefox. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-14 show whether the chain still works. |
+| Tests | **New:** each change of state; coming back within and after two minutes; the end by age, with short times in the test build; the same call sent twice, also after a break; an update while a session runs; stop with several sessions. **Hostile and failing:** another server with no mark, a wrong or an old one during a break; a program that connects 100 times after a refusal; one that asks and cancels again and again, and one that asks and says `bye`; three that ask at once, and the user refuses the first; a server that comes back before the core has noticed the break; stop followed at once by the end of Firefox. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-14 show whether the chain still works. |
 | Also changes | **Documents:** None. **Settings:** The shortcut for stop, in Firefox's own list of shortcuts. **Saved data:** Sessions, in Firefox's storage in memory only. **User guide:** None. |
 | Good to know | The test of an update needs a Firefox that accepts unsigned versions, for example the Developer Edition. Rests on PKG-17 and PKG-19 cleaning up rules and tabs when a session ends: this package tells them, and they act. |
 
@@ -740,24 +742,25 @@ Done when:
 
 1. No way into an active session exists except the user's yes. *Evidence:* a list of all attempts with their results.
 2. A server that comes back with the right mark within 2 minutes goes on without a question; every other one does not. *Evidence:* one test for each case.
-3. After a refusal, 100 new connections lead to no question for 5 minutes. *Evidence:* the count printed by the test.
+3. After a refusal, and after three questions in a row that ended without a yes, 100 new connections lead to no question for 5 minutes. *Evidence:* the count printed by the test.
 4. After stop, no session exists and the add-on is off, also after a restart of Firefox. *Evidence:* the test result.
 5. After each kind of end, the client hears `session_ended` once and not twice. *Evidence:* one test for each reason.
 6. A call number that is not higher than the last one gets `bad_request` and does not run, also after a break. *Evidence:* the count on the side of the add-on.
 7. A session ends after its two time limits, a running call is not cut short, and an update waits for the end. *Evidence:* three test results.
+8. When four programs ask for a session at once, the fourth gets `busy`, and a question of an active session, made by the test, still finds a place in the line. *Evidence:* the test result.
 
 #### PKG-17 Rules per site and Firefox's permission
 
 | | |
 | - | - |
 | Goal | A site is closed until the user opens it, and both locks must be open. Afterwards each later part asks one place whether it may enter. |
-| Requirements | R-SITE-02, R-SITE-03, R-SITE-04, R-SITE-05, R-SITE-06, R-SITE-07, R-SITE-09, R-ASK-14 |
-| Prepares | R-SES-08, R-SITE-01, R-SITE-10, R-SITE-11, R-SITE-12 |
-| To build | Which site an address or document belongs to, comparing sites exactly, with the container of the tab, the four rules and their end, the question for a site, asking for and giving back Firefox's permission, the state `firefox` of a question, and the reaction when the user takes it away in Firefox. The messages with which the settings page changes a rule or marks a site "ask before every change here". The list of "always" sites in the question for a session. The note which sites a session has read and which it may hand something to. |
+| Requirements | R-SITE-02, R-SITE-03, R-SITE-04, R-SITE-05, R-SITE-06, R-SITE-07, R-ASK-14 |
+| Prepares | R-SES-08, R-SITE-01, R-SITE-09, R-SITE-10, R-SITE-11, R-SITE-12 |
+| To build | Which site an address or document belongs to, comparing sites exactly, with the container of the tab, the four rules and their end, the question for a site, asking for and giving back Firefox's permission, the state `firefox` of a question, and the reaction when the user takes it away in Firefox. The messages with which the settings page changes a rule or marks a site "ask before every change here". The list of "always" sites in the question for a session. The note which sites a session has read, which it may hand something to, and which sites each such yes has named. The count of refused questions of the four kinds that R-SITE-09 names, and the place in the panel where the user lifts a limit. |
 | Not here | Checking real documents and frames (PKG-18, PKG-21). The list of rules in the settings (PKG-29). The permission for all sites (PKG-28). |
 | Needs first | PKG-15, PKG-16 |
 | Starts from | Sessions and questions. No page is entered yet. |
-| Owns | `own-firefox/addon/core/sites/`, `own-firefox/tests/sites/`, and the state `firefox` in `own-firefox/addon/core/questions/` |
+| Owns | `own-firefox/addon/core/sites/`, `own-firefox/addon/ui/panel/refused/`, `own-firefox/tests/sites/`, and the state `firefox` in `own-firefox/addon/core/questions/` |
 | Must not touch | The table of sites and the table of rules in the specification. |
 | Must stay true | An unclear case is closed. "Never" wins over everything. |
 | Take care | Firefox's permission is given for a host without regard to the port, ours for the exact site. Two sessions and two ports can need the same permission, so it is given back only when nobody needs it. |
@@ -771,7 +774,7 @@ Done when:
 2. With only one of the two locks open, the site is closed. *Evidence:* two test results.
 3. After each kind of rule has ended, Firefox's own list no longer holds the host, unless another rule needs it. *Evidence:* the list read by the test.
 4. An answer in Firefox after our own time is over opens nothing, and the permission is given back. *Evidence:* the test result, and Firefox's own list.
-5. After two refusals the third call is refused without a question. *Evidence:* the test result.
+5. After two refusals in a row for a site the third call is refused without a question, and after five refusals in a row none is asked until the user lifts it in the panel. *Evidence:* the test result.
 
 #### PKG-18 The gate
 
@@ -780,8 +783,8 @@ Done when:
 | Goal | The one place through which every step must pass, with its checks in a fixed order. Afterwards new tools can be added without repeating or forgetting a check. This is the centre of the design. |
 | Requirements | R-MOD-01, R-MOD-05, R-MOD-07, R-SES-14, R-STEP-02, R-STEP-03 |
 | Prepares | R-ERR-02, R-MSG-07, R-MSG-12, R-SES-11, R-SES-13, R-SITE-01, R-SITE-12, R-STEP-01, R-TOOL-06 |
-| To build | The 15 rows of [section 11](SPEC.md#11-how-a-step-runs) as one fixed order, with the calls that each of them holds for, one step at a time for each tab, the line of waiting calls, script calls that name exactly one document, a plain register of which tab belongs to which session, cleaning and checking each result, noting from the form of each result which site the client has now read, whatever the tool, the decision of R-SITE-12 whether a call needs a `carry` question, the question for a big step with the answer "ask" for a tool that describes nothing, and the check of the source that no other part calls Firefox's page and tab functions. |
-| Not here | The tools themselves (PKG-19 to PKG-28). The parts of checks 3 and 7 to 11 that only a tool can fill: [section 3](#3-order) says which package does it for which call. A check that has no content yet for a call answers "no". |
+| To build | The 16 rows of [section 11](SPEC.md#11-how-a-step-runs) as one fixed order, with the calls that each of them holds for, one step at a time for each tab, a step that needs a question alone, the line of waiting calls, script calls that name exactly one document, a plain register of which tab belongs to which session, cleaning and checking each result, noting from the form of each result which site the client has now read, whatever the tool, the decision of R-SITE-12 whether a call needs a `carry` question, the question for a big step with the answer "ask" for a tool that describes nothing, and the check of the source that no other part calls Firefox's page and tab functions. |
+| Not here | The tools themselves (PKG-19 to PKG-28). The parts of checks 3 and 7 to 12 that only a tool can fill: [section 3](#3-order) says which package does it for which call. A check that has no content yet for a call answers "no". |
 | Needs first | PKG-08, PKG-09, PKG-16, PKG-17 |
 | Starts from | Sessions, site rules, questions, and the two sets of rules. |
 | Owns | `own-firefox/addon/core/gate/order`, `own-firefox/addon/core/gate/queue`, `own-firefox/addon/core/tabs/register`, `own-firefox/tests/gate/` |
@@ -794,14 +797,15 @@ Done when:
 
 Done when:
 
-1. Each check, made to fail, ends the call with the code that the specification names for it. For checks 1 to 12 the test page sees nothing. *Evidence:* one test result for each check.
-2. Each check, made to break with an error, gives `internal_error`, and for checks 1 to 12 the test page sees nothing. *Evidence:* one test result for each check.
+1. Each check, made to fail, ends the call with the code that the specification names for it. For checks 1 to 13 the step does not happen, and for checks 1 to 10 the test page notices nothing at all, except that its window loses the focus while a question is open. *Evidence:* one test result for each check.
+2. Each check, made to break with an error, gives `internal_error`, and the same holds for what the test page notices. *Evidence:* one test result for each check.
 3. A call to one of Firefox's page functions from another part makes the automatic run fail. *Evidence:* a test with such a call added on purpose.
 4. A step meant for one document never runs in the next one. *Evidence:* 100 rounds with a page change at the moment of the step.
-5. A call for which a check has no content yet is refused. So is the first step on a site with an "always" rule, which would need a `carry` question. *Evidence:* one test for each of the checks 3 and 7 to 11.
+5. A call for which a check has no content yet is refused. So is the first step on a site with an "always" rule, which would need a `carry` question. *Evidence:* one test for each of the checks 3 and 7 to 12.
 6. A tab of the user on a site with an "always" rule holds no script of ours. *Evidence:* a search in that tab.
 7. Each way of reading that R-SITE-12 names is noted: a part of a page, one of a frame, a picture, a title, and an answer without any text. *Evidence:* one test call for each way.
 8. A session whose time is over starts no further step. It ends after the last step that is in a page, and each call that waited, in the line or for a question before its step, gets `session_ended`. A call whose step is done is never refused. *Evidence:* one test for each of the moments that R-SES-14 names.
+9. While a `step` question is open, a step in another tab, on another site or in another session waits, and reading does not. Of two steps that both need a question, the second question comes after the first step has ended. *Evidence:* five test results.
 
 #### PKG-19 Tabs of a session
 
@@ -810,7 +814,7 @@ Done when:
 | Goal | A client works only in its own tabs, and the user sees which ones these are. Afterwards the first real tools exist: status, and listing, opening, showing and closing tabs. |
 | Requirements | R-SES-02, R-SES-07, R-TAB-02, R-TAB-03, R-TAB-04, R-TAB-05, R-TAB-06, R-TAB-07, R-TAB-08, R-TAB-09, R-TAB-10, R-TOOL-10, R-TOOL-11, R-TOOL-21 |
 | Prepares | R-SES-05, R-SES-08, R-TAB-01 |
-| To build | Which tab belongs to which session, on top of the register of PKG-18, the tab group with its name, tabs opened by tabs, the question for a tab moved into the group, sharing and taking back a tab in the panel, the limit, cleaning up at the end of a session, the content of checks 3, 8 and 11 for these tools and the refusal at check 9, and the tools `status`, `tabs_list`, `tab_open`, `tab_show` and `tab_close`. |
+| To build | Which tab belongs to which session, on top of the register of PKG-18, the tab group with its name, tabs opened by tabs, the question for a tab moved into the group and its limits, sharing and taking back a tab in the panel, the limit, cleaning up at the end of a session, the content of checks 3, 8 and 12 for these tools and the refusal at check 9, and the tools `status`, `tabs_list`, `tab_open`, `tab_show` and `tab_close`. |
 | Parts | Three pull requests are possible. **(a)** Tabs and group, end of a session, `status`, `tabs_list`: R-SES-02, R-SES-07, R-TAB-02, R-TAB-03, R-TOOL-10, R-TOOL-11, check 4. **(b)** `tab_open`, `tab_show`, `tab_close`, tabs opened by tabs, the limit: R-TAB-04, R-TAB-08, R-TAB-09, R-TOOL-21, checks 1, 3 and 6. **(c)** Handing over, dragging, taking back, crash: R-TAB-05, R-TAB-06, R-TAB-07, R-TAB-10, checks 2 and 5. |
 | Not here | Going to another address in a tab, redirects and slow pages (PKG-22). The question about entered text when a page is left (PKG-24). |
 | Needs first | PKG-18 |
@@ -819,7 +823,7 @@ Done when:
 | Must not touch | The gate's order of checks. |
 | Must stay true | A tab outside the session is invisible to it, also as a number. A session's end closes no tab. |
 | Take care | The user moves, groups and closes tabs at any moment, and other add-ons can too. A tab that comes into the group by any way but the user's yes must not become usable. |
-| Tests | **New:** each way into and out of the group; all tools with two sessions. **Hostile and failing:** a second add-on that pushes a tab into the group; an artificial click on "Share this tab"; a page that opens 30 tabs; short addresses with a key or another host in the path; the group dissolved in the middle of a step; Firefox killed and restored. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-16 to PKG-18 show whether rules and stop still hold. |
+| Tests | **New:** each way into and out of the group; all tools with two sessions. **Hostile and failing:** a second add-on that pushes a tab into the group, also while the line of questions is full and while the background script is stopped, the same tab again and again, and always new ones; an artificial click on "Share this tab"; a page that opens 30 tabs; short addresses with a key or another host in the path; the group dissolved in the middle of a step; Firefox killed and restored. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-16 to PKG-18 show whether rules and stop still hold. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** The tabs of each session, in Firefox's storage in memory only. **User guide:** None. |
 | Good to know | Rests on PKG-22 for everything that can happen while a page loads. Here `tab_open` handles a plain page and a site that is closed, and refuses every address that has a query, a fragment, more than 200 characters, a part that looks like a key, or one of the signs `@`, `=`, `%` and `//` in its path, because the question for these comes with PKG-22. PKG-31 repeats the test of foreign tabs with every tool. |
 
@@ -841,7 +845,7 @@ Done when:
 | Goal | A page is described the way a screen reader would: what each element is, what it is called and what state it is in. Afterwards reading, finding and the big-step rules use the same words for the same control. |
 | Requirements | R-TOOL-13 |
 | Prepares | R-ASK-05, R-PRIV-03 |
-| To build | For one element: its role, its name in the fixed order of sources, its states, whether it can be used, and whether a person can see it. The description of a step in the form that [section 9](SPEC.md#9-big-steps) gives, as far as the page can know it, with the form or group around a control, whether it stands in a dialog, and the text around it that a question shows. |
+| To build | For one element: its role, its name in the fixed order of sources, its states, whether it can be used, and whether a person can see it. The description of a step in the form that [section 9](SPEC.md#9-big-steps) gives, as far as the page can know it, with the control that an element belongs to, the form or group around it, the kind of dialog it stands in, and the text around it that a question shows. |
 | Not here | Going through a whole page and giving out references (PKG-21). Deciding about the step (PKG-09). |
 | Needs first | PKG-08, PKG-09, PKG-10 |
 | Starts from | The two sets of rules, the list of kinds in `protocol/`, and the tiny add-on of PKG-01, which is enough for tests in a real Firefox. |
@@ -849,7 +853,7 @@ Done when:
 | Must not touch | The order of names and the list of states in the specification. |
 | Must stay true | A private field gives its name and "filled" or "empty", never its value or length. |
 | Take care | Pages can change the built-in functions of their own world. The page script runs apart from it and must use only Firefox's own versions. Names can be very long or built in a circle. |
-| Tests | **New:** at least 60 cases in a real Firefox: native controls, ARIA roles, links that work as buttons, labels in every order, shadow roots. **Hostile and failing:** labels that point at each other; a name of a million letters; a page that changes built-in functions. **Full run:** `npm test` in `own-firefox/`. |
+| Tests | **New:** at least 60 cases in a real Firefox: native controls, ARIA roles, links that work as buttons, elements inside a button and inside a link, a button inside a link, labels in every order, shadow roots. **Hostile and failing:** labels that point at each other; a name of a million letters; a page that changes built-in functions. **Full run:** `npm test` in `own-firefox/`. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | Rests on PKG-21 calling it for each element and PKG-23 for each step. It can be built at the same time as the packages from PKG-11 on, because it needs neither helper nor server. Knowledge of ARIA helps. |
 
@@ -858,7 +862,7 @@ Done when:
 1. Each of the 60 or more cases gives the expected role, name and states. *Evidence:* the number of cases printed by the test.
 2. For at least 20 of them, the name agrees with what Firefox itself reports to screen readers, or the difference is explained. *Evidence:* a table in the test folder.
 3. Labels in a circle and very long names end within 100 ms. *Evidence:* measured in the test.
-4. The step description of each control on the pages of PKG-20's own tests has all parts that PKG-09 needs. *Evidence:* a test that calls the rule function with each.
+4. The step description of each control on the pages of PKG-20's own tests has all parts that a page can know. *Evidence:* a test that fills in the core's parts with fixed values and calls the rule function with each.
 
 #### PKG-21 Reading a page
 
@@ -876,7 +880,7 @@ Done when:
 | Must not touch | The rules for private data. A miss is reported to and corrected in `addon/core/private/`, with a new case. |
 | Must stay true | Values of private fields never leave the page script. A reference is never given to a second element. |
 | Take care | A page can hold instructions for the AI model, hidden or open. We cannot make them harmless; we mark page text as page text and leave out what is hidden. Pages with very many elements must not block Firefox. |
-| Tests | **New:** a page with each kind of element, compared line by line; frames of open and closed sites in both orders; pages of 1, 2.5 and 50 times the size limit. **Hostile and failing:** a page marked with a wrong language; a page whose language cannot be found out, with and without a mark; 500 frames of different closed sites; at least 40 names that try to begin a new line or to look like a reference; a field whose marks cannot be read; marked secrets in fields, text, titles, addresses and frames; each way of hiding text; a page that changes while it is read; references used after 1,000 changes. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-19 show whether tabs still behave. |
+| Tests | **New:** a page with each kind of element, compared line by line; frames of open and closed sites in both orders; pages of 1, 2.5 and 50 times the size limit. **Hostile and failing:** a page marked with a wrong language; a page whose language cannot be found out, with and without a mark; a page half in one language and half in another; 500 frames of different closed sites; at least 40 names that try to begin a new line or to look like a reference; a field whose marks cannot be read; marked secrets in fields, text, titles, addresses and frames; each way of hiding text; a page that changes while it is read; references used after 1,000 changes. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-19 show whether tabs still behave. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | Rests on PKG-31 to repeat the search for secrets with every tool. The pages of PKG-03 are good first examples. |
 
@@ -896,9 +900,9 @@ Done when:
 | | |
 | - | - |
 | Goal | The client can open and leave pages, and no turn on the way leads into a closed site. Afterwards all ways in which a page can arrive are handled in one place. |
-| Requirements | R-NAV-01, R-NAV-03, R-NAV-04, R-NAV-05, R-NAV-06, R-NAV-08, R-STEP-09, R-TOOL-20 |
-| Prepares | R-BIG-06, R-NAV-02 |
-| To build | The tool `navigate` with address, back, forward and reload; which addresses are allowed; asking before a known target is loaded; checking the site that was really reached; slow, endless and failing pages; the question for addresses that are long or could carry something (R-NAV-08); the parts of an address, also when it is loaded again, and the names of the links that offered it, in the description for the big-step rules; the content of checks 8, 9 and 11 for `navigate`, and of check 9 for `tab_open`; leaving, closing and showing a tab whose page we may not enter; and the same care for `tab_open`. |
+| Requirements | R-NAV-01, R-NAV-03, R-NAV-04, R-NAV-05, R-NAV-06, R-NAV-08, R-TOOL-20 |
+| Prepares | R-BIG-06, R-NAV-02, R-STEP-09 |
+| To build | The tool `navigate` with address, back, forward and reload; which addresses are allowed; asking before a known target is loaded; checking the site that was really reached; slow, endless and failing pages; the question for addresses that are long or could carry something (R-NAV-08); the parts of an address, also when it is loaded again, and the names of the links that offered it, in the description for the big-step rules; the content of checks 8, 9 and 12 for `navigate`, and of check 9 for `tab_open`; leaving, closing and showing a tab whose page we may not enter; and the same care for `tab_open`. |
 | Not here | What a click or a form sets off (PKG-23). The question about entered text (PKG-24). The question before something is handed to a site (PKG-25). |
 | Needs first | PKG-21 |
 | Starts from | Tabs and reading. |
@@ -915,7 +919,7 @@ Done when:
 1. Before the yes for an address on a site without a rule, the test site has recorded no request. *Evidence:* the list of requests.
 2. After each kind of redirect to a closed site, no marked path, title or text is in any message. *Evidence:* one test for each kind.
 3. Each failing load gives `load_failed` with a fitting hint. *Evidence:* one test for each kind.
-4. A tab on a closed site can be left, closed and shown, and the result says nothing about its page. *Evidence:* one test for each of the three.
+4. A tab of the client's own on a closed site can be left, closed and shown, and the result says nothing about its page. The question in a handed-over tab follows in PKG-24. *Evidence:* one test for each of the three.
 5. A reload after a sent form does not send it again. *Evidence:* the count on the test site.
 6. Each reason for an `address` question leads to one, and the same address offered by a page does not, except when it is too long. *Evidence:* one test for each reason.
 7. `navigate` and `tab_open` with an address that deletes, that a link called "Delete" offered, or that a page offered as a download, ask before anything is loaded. So does loading such an address again, and an address whose links the background script has forgotten. *Evidence:* the list of requests.
@@ -925,18 +929,18 @@ Done when:
 | | |
 | - | - |
 | Goal | The client can use a page, and each result says honestly what was seen to happen. Afterwards the way a step runs is complete, and typing can build on it. |
-| Requirements | R-NAV-02, R-NAV-07, R-PRIV-09, R-STEP-01, R-STEP-04, R-STEP-06, R-STEP-10, R-TOOL-17, R-TOOL-22, R-TOOL-23, R-TOOL-24, R-TOOL-28 |
-| Prepares | R-ASK-05, R-ASK-08, R-ERR-02, R-SES-11, R-STEP-05, R-STEP-07, R-STEP-08, R-STEP-11, R-TOOL-08 |
-| To build | The tools `click`, `hover`, `scroll` and `wait_for`; bringing an element into view and checking that nothing covers it; the events of a pointer; the last comparison and the first event in one go; an end time for each step; watching for changes afterwards; the three outcomes; open dialogs; watching the page for a moment before a step; the target of a link and of a form; links that open a new tab, also in another container; the description of the step for the big-step rules and the question that may follow; the content of checks 7, 8 and 11 for these four tools. |
-| Parts | Three pull requests are possible. **(a)** How a step runs, with `click`: R-STEP-01, R-STEP-04, R-STEP-06, R-STEP-10, R-TOOL-22, checks 1, 3, 4, 6 and 8. The last case in the test of R-STEP-01 uses `scroll` and follows in (b). **(b)** `hover`, `scroll`, `wait_for`, double and right click: R-PRIV-09, R-TOOL-17, R-TOOL-23, R-TOOL-24, R-TOOL-28, checks 5 and 9. **(c)** Links, forms, new tabs and the table of section 12: R-NAV-02, R-NAV-07, checks 2, 7 and 10. |
+| Requirements | R-NAV-02, R-NAV-07, R-PRIV-09, R-STEP-04, R-STEP-06, R-STEP-10, R-TOOL-17, R-TOOL-22, R-TOOL-23, R-TOOL-24, R-TOOL-28 |
+| Prepares | R-ASK-05, R-ASK-08, R-ERR-02, R-SES-11, R-STEP-01, R-STEP-05, R-STEP-07, R-STEP-08, R-STEP-11, R-TOOL-08 |
+| To build | The tools `click`, `hover`, `scroll` and `wait_for`; bringing an element into view and checking that nothing covers it; the events of a pointer; the last comparison and the first event in one go; a time by which each step must have begun, and one at which it ends; watching for changes afterwards; the three outcomes; open dialogs; watching the page for a moment before a step; the target of a link and of a form; links that open a new tab, also in another container; the description of the step for the big-step rules, with the parts that only the core knows, such as `closed_frame`, and the question that may follow; the content of checks 7, 8, 11 and 12 for these four tools. |
+| Parts | Three pull requests are possible. **(a)** How a step runs, with `click`: R-STEP-04, R-STEP-06, R-STEP-10, R-TOOL-22, checks 1, 3, 4, 6 and 8, and of R-STEP-01 all but the comparison of the form and the text around the element. **(b)** `hover`, `scroll`, `wait_for`, double and right click: R-PRIV-09, R-TOOL-17, R-TOOL-23, R-TOOL-24, R-TOOL-28, checks 5 and 9. **(c)** Links, forms, new tabs and the table of section 12: R-NAV-02, R-NAV-07, checks 2, 7 and 10. |
 | Not here | Keys and text (PKG-24), other fields (PKG-25). Clicks that look real to a page: Firefox does not offer them to add-ons. |
 | Needs first | PKG-05, PKG-22 |
-| Starts from | Reading, addresses and the gate with places for checks 7, 8, 11 and 12. |
+| Starts from | Reading, addresses and the gate with places for checks 7, 8 and 11 to 13. |
 | Owns | `own-firefox/addon/page/act/`, `own-firefox/addon/page/watch/`, `own-firefox/addon/core/gate/click`, `own-firefox/tests/click/` |
 | Must not touch | The rules for big steps. A miss is reported to and corrected in `addon/core/bigsteps/`, with a new case. |
 | Must stay true | A step runs at most once. "Done" is said only if something changed. |
 | Take care | A click can delete, buy or send. A control's name can lie. Background tabs run slowly, so waiting must not rely on short timers. |
-| Tests | **New:** covered, moving, tiny and wrapped elements; double and right click; scrolling inside a page part; each condition of `wait_for` in front and in the background; each row of the table in [section 12](SPEC.md#12-addresses-frames-new-tabs-and-other-turns). **Hostile and failing:** a page that changes the target between check and click, or when it is brought into view; a page that is blocked for longer than the time of a step; `find` and `wait_for` asked for the beginning of a marked secret; a page with a running clock that ignores our click; dialogs and an endless loop; a control that ignores us; one that sends without a visible change. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-21 and PKG-22 show whether reading and loading still behave. |
+| Tests | **New:** covered, moving, tiny and wrapped elements; double and right click; scrolling inside a page part; each condition of `wait_for` in front and in the background; each row of the table in [section 12](SPEC.md#12-addresses-frames-new-tabs-and-other-turns). **Hostile and failing:** a page that changes the target between check and click, or when it is brought into view; an element inside a link to a closed site; "Continue" beside a frame of a closed site with fields for a card, and beside one of an open site; a link that changes its address during the click; a button that has another name after the first of two clicks; stop while a page still works on the first of two clicks; a page that is busy when the step arrives; a page that records every event, scrolling and change of focus, while the gate refuses at check 10; a page that is blocked for longer than the time of a step; `find` and `wait_for` asked for the beginning of a marked secret; a page with a running clock that ignores our click; dialogs and an endless loop; a control that ignores us; one that sends without a visible change. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-21 and PKG-22 show whether reading and loading still behave. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | Rests on PKG-32 for stop in the middle of a click. What we send is not a real user input, and pages can tell. Experiments P-02 and P-24 show what that means. |
 
@@ -945,22 +949,23 @@ Done when:
 1. A page that records events sees the expected order, once for each click. *Evidence:* the recorded list.
 2. Each row of the table in section 12 has a test that passes. *Evidence:* the list of rows and results.
 3. A control that ignores us gives `no_visible_change` with the outcome "unknown". *Evidence:* the test result.
-4. A step that was given up never reaches the page later. *Evidence:* a page that is blocked and then goes on, with its list of events.
+4. A step that was given up, or that came too late to begin, never reaches the page. *Evidence:* a page that is blocked and then goes on, with its list of events.
 5. `find` and `wait_for` answer the same to a right and a wrong beginning of a secret. *Evidence:* the test result for each kind of secret.
 6. With an open dialog, the client gets an answer within 11 seconds and can still read other tabs. *Evidence:* measured in the test.
 7. Tasks T-09, T-11 and T-13 can be done with the reference client by a fixed list of calls. *Evidence:* the end-state checks of the test pages.
-8. If the page changes the element at any point between check and first event, the page sees no event. *Evidence:* one test for each point, among them the last one before the click.
+8. If the page changes the element at any point between check and first event, the page sees no event of the step. *Evidence:* one test for each point, among them the last one before the click.
 9. `scroll`, `wait_for`, `hover`, double and right click do what the specification says, in front and in the background. *Evidence:* the test result for each.
-10. A form or link whose known target is a closed site leads to a question before any request, also when a button names its own target. *Evidence:* the list of requests on the closed test site.
+10. A form or link whose known target is a closed site leads to a question before any request, also when a button names its own target, or when the click goes to an element inside the link. *Evidence:* the list of requests on the closed test site.
 
 #### PKG-24 Typing and keys
 
 | | |
 | - | - |
 | Goal | The client can write into fields and editors, and the result says whether the text really stands there. Afterwards forms can be filled in and sent. |
-| Requirements | R-NAV-10, R-NAV-11, R-PRIV-03, R-PRIV-07, R-PRIV-10, R-STEP-05, R-STEP-11, R-TOOL-25, R-TOOL-26 |
-| Prepares | R-ERR-02, R-PRIV-06, R-SES-11, R-TOOL-08 |
-| To build | The tools `type_text` and `press_key`; line by line insertion with a comparison at the end; the usual effect of Tab, Enter, Space, Backspace and Delete; the check before each part that the cursor is still in the field and that nobody has stopped the step; the question for a card number or a key in the text; leaving text that the client itself has entered as it is when it is read back; keeping a private value out of all results after its form was sent by address; and noticing entered text before a page is left; the content of checks 7, 8 and 11 for both tools. |
+| Requirements | R-NAV-10, R-NAV-11, R-PRIV-03, R-PRIV-10, R-STEP-05, R-STEP-09, R-STEP-11, R-TOOL-25, R-TOOL-26 |
+| Prepares | R-ERR-02, R-PRIV-06, R-PRIV-07, R-SES-11, R-TOOL-08 |
+| To build | The tools `type_text` and `press_key`; line by line insertion with a comparison at the end; the usual effect of Tab, Enter, Space, Backspace and Delete; the check before each part that the cursor is still in the field and that nobody has stopped the step; the question for a card number or a key in the text; leaving text that the client itself has entered as it is when it is read back; keeping a private value out of all results after its form was sent by address; and noticing entered text before a page is left; the content of checks 7, 8, 11 and 12 for both tools. |
+| Parts | Three pull requests are possible. **(a)** `type_text`: R-PRIV-03, R-TOOL-25, checks 1, 7 and 8. **(b)** `press_key`, and what is done when a form is sent: R-PRIV-10, R-STEP-05, R-STEP-11, R-TOOL-26, checks 2, 3, 6 and 9. **(c)** Text that would be lost: R-NAV-10, R-NAV-11, R-STEP-09, checks 4 and 5. |
 | Not here | Lists, dates, check boxes and refusing private fields in all tools (PKG-25). Copy and paste through the clipboard, which version 1 does not have. |
 | Needs first | PKG-04, PKG-23 |
 | Starts from | Clicking with its outcomes, and test pages with forms. |
@@ -968,7 +973,7 @@ Done when:
 | Must not touch | The way outcomes are decided in `addon/page/watch/`. |
 | Must stay true | Text is never typed a second time, and never followed by Enter unless the client asks for that key. |
 | Take care | Rich text editors keep their own copy of the text and may drop or double it. Pressing Enter in a chat sends a message. The user may be writing in the same field. |
-| Tests | **New:** text field, text area, editable element, React field, Quill, Lexical and ProseMirror with 1, 3 and 40 lines; each key with and without scripts of the page; a field and a control below the visible part of the page; leaving a page with entered text. **Hostile and failing:** a field that changes the text; a field that disappears after half of it; an editor that refuses a line; a page that moves the cursor into a password field in the middle of a text; stop in the middle of a text; all 10,000 four-digit numbers entered and read back beside a filled PIN field; a sign-in form that puts the password into the address, with a redirect and with links that repeat it. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-22 and PKG-23 show whether leaving a page and clicking still behave. |
+| Tests | **New:** text field, text area, editable element, React field, Quill, Lexical and ProseMirror with 1, 3 and 40 lines; each key with and without scripts of the page; a field and a control below the visible part of the page; leaving a page with entered text. **Hostile and failing:** a field that changes the text; a field that disappears after half of it; an editor that refuses a line; Enter on a link to a closed site; Delete while nothing has the focus; a card number entered in two parts; a draft of the user that would be replaced; a page that moves the cursor into a password field in the middle of a text; stop in the middle of a text; all 10,000 four-digit numbers entered and read back beside a filled PIN field; a sign-in form that puts the password into the address, with a redirect and with links that repeat it. **Full run:** `npm test` in `own-firefox/`; the tests of PKG-22 and PKG-23 show whether leaving a page and clicking still behave. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. The two editors that PKG-04 has not brought are added as fixed test dependencies. |
 | Good to know | Rests on PKG-25 for the refusal of private fields; until then this package refuses fields of type `password` itself. Experiments P-22 and P-23 show which way of typing works in which editor. |
 
@@ -977,7 +982,7 @@ Done when:
 1. In the text field, the text area and the React field, the stored text equals the sent text at all three lengths. For each editor and length the table says whether it does, and wherever it does not, the result says `text_matches: false`. *Evidence:* a table printed by the test.
 2. Enter in a chat-like field, in a one-line field outside every form, in a search field and in a form leads to the answer that the rules demand. Without an HTML form, Enter presses no button. *Evidence:* the test result.
 3. After a form with a private field was sent by address, the value is in no message, whatever the field is called. *Evidence:* a search in the recorded messages.
-4. Leaving a handed-over tab with entered text asks first; an own tab reports it. *Evidence:* two test results.
+4. Leaving a handed-over tab with entered text asks first, also if its page is closed to the client. So does replacing text there that the client has not entered. An own tab reports it. *Evidence:* one test for each.
 5. Tasks T-03, T-05, T-07 and T-10 can be done with the reference client by a fixed list of calls. *Evidence:* the end-state checks of the test pages.
 6. A text with a card number or a key asks, wherever it is entered. *Evidence:* the test result for both tools.
 7. When the cursor leaves the field, or the user presses stop, nothing more is entered. *Evidence:* the content of both fields.
@@ -989,9 +994,10 @@ Done when:
 | | |
 | - | - |
 | Goal | All kinds of fields can be set, private ones are refused everywhere, a yes holds for exactly what was shown, and nothing is handed to a site for the first time without the user knowing. Afterwards everything version 1 can do in a page exists. |
-| Requirements | R-ASK-05, R-ASK-07, R-ASK-08, R-ASK-13, R-BIG-06, R-PRIV-06, R-SITE-12, R-TOOL-27 |
+| Requirements | R-ASK-05, R-ASK-07, R-ASK-08, R-ASK-13, R-BIG-06, R-PRIV-06, R-PRIV-07, R-SITE-09, R-SITE-12, R-STEP-01, R-TOOL-27 |
 | Prepares | R-ERR-02, R-SET-03, R-SITE-10, R-TOOL-08 |
 | To build | The tool `set_field` for text, numbers, dates, colours, ranges, lists, check boxes and radio buttons; the refusal of private fields in all three writing tools; the level at which each of the six changing tools asks, also for a single site; the `carry` question of R-SITE-12, for which check 10 has said "no" until now; several questions in one call; the full comparison between question and step, with the text around the element; and the message with which the settings page changes the level. |
+| Parts | Three pull requests are possible. **(a)** `set_field`, and what may not be entered: R-ASK-07, R-PRIV-06, R-PRIV-07, R-TOOL-27, checks 1, 4 and 5. **(b)** The comparison and the level: R-ASK-08, R-BIG-06, R-STEP-01, checks 2 and 7. **(c)** The `carry` question, several questions in one call, refused questions: R-ASK-05, R-ASK-13, R-SITE-09, R-SITE-12, checks 3, 6 and 8. |
 | Not here | The switch for the level in the settings (PKG-29). Uploading files, which version 1 does not have. |
 | Needs first | PKG-24 |
 | Starts from | Clicking and typing. |
@@ -999,19 +1005,20 @@ Done when:
 | Must not touch | The states of a question in `addon/core/questions/`. |
 | Must stay true | A value for a private field appears in no question, result or list. |
 | Take care | The gap between question and step is where a page can cheat. Each part of what was shown is compared, not only the element. |
-| Tests | **New:** each kind of field, plain and in React; each tool at the level "every change"; one call that needs three questions, each answered after 60 seconds. **Hostile and failing:** between question and step the page changes the name, kind, form target, document, frame, a hidden or private field of the form, a price beside the button, the address, or replaces the element by an equal-looking one; the same yes used twice; a yes that comes 6 seconds late; a page on one open site that asks the client to bring back a marked text from another, in an address, a search field, a draft and a comment, as a whole, key by key, as the value of a field and by choosing one of 1,000 links; a text from a file, with nothing read before; a letter by `press_key` while the cursor of the user is in a password field; a form with one field and the button "Go". **Full run:** `npm test` in `own-firefox/`; the tests of PKG-15, PKG-23 and PKG-24 show whether questions and steps still behave. |
+| Tests | **New:** each kind of field, plain and in React; each tool at the level "every change"; one call that needs three questions, each answered after 60 seconds. **Hostile and failing:** between question and step the page changes the name, kind, form target, document, frame, a hidden or private field of the form, a price beside the button, the address, or replaces the element by an equal-looking one; the same yes used twice; a yes that comes 6 seconds late; a page on one open site that asks the client to bring back a marked text from another, in an address, a search field, a draft and a comment, as a whole, key by key, as the value of a field and by choosing one of 1,000 links; all of this, but the links, once more after an earlier yes for the first site; a text from a file, with nothing read before; a page that records everything it can notice before the yes to a `carry` question; a card number and a key by `set_field`; a draft of the user that `set_field` would replace; the questions `site`, `address`, `carry` and `step` refused, cancelled and left without an answer again and again; a letter by `press_key` while the cursor of the user is in a password field; a form with one field and the button "Go". **Full run:** `npm test` in `own-firefox/`; the tests of PKG-15, PKG-23 and PKG-24 show whether questions and steps still behave. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** The level, in the saved format of PKG-13. **User guide:** None. |
 | Good to know | Rests on PKG-29 for changing the level by hand; the tests set the saved value. A list made of page elements is used by clicking, not with `set_field`. |
 
 Done when:
 
 1. Each kind of field holds the wanted value afterwards, and the page has received the usual events. *Evidence:* a table printed by the test.
-2. Each of the listed changes between question and step leads to `page_changed`, and the page sees no event. *Evidence:* one test for each change.
-3. With an "always" rule, the first step on a site in a session asks, of whatever kind it is and whatever was read before, and the question names the sites read. A second step does not ask, and neither do reading and the start page. *Evidence:* the test result for each tool.
+2. Each of the listed changes between question and step leads to `page_changed`, and the page sees no event of the step. *Evidence:* one test for each change.
+3. With an "always" rule, the first step on a site in a session asks, of whatever kind it is and whatever was read before, and the question names the sites read. A second step does not ask, and neither do reading and the start page. After one more site was read, text of the client's own asks again and names that site, and a click does not. *Evidence:* the test result for each tool.
 4. Each private field of the test pages is refused in all three writing tools. *Evidence:* the test result.
 5. Tasks T-04, T-06 and T-12 can be done with the reference client by a fixed list of calls. *Evidence:* the end-state checks of the test pages.
 6. Each of the six kinds of question, brought about by a real call, shows what R-ASK-05 names, and it is what then happens. *Evidence:* the window compared with the call and with what the page received.
-7. At "every change", each of the six tools asks for each call, also when only the site is marked so. *Evidence:* the test result for each tool.
+7. At "every change", each of the six tools asks for each call that the table in the specification names, also when only the site is marked so. *Evidence:* the test result for each tool.
+8. A `site`, `address`, `carry` or `step` question that was refused twice in a row is not asked a third time, and after five refusals in a row none is asked, until the user lifts it. *Evidence:* one test for each of the four kinds and one for the five.
 
 #### PKG-26 First measurement of ignored input
 
@@ -1026,7 +1033,7 @@ Done when:
 | Owns | `own-firefox/compare/m1/`, and the result as a new entry in `docs/own-firefox/ASSESSMENT.md` |
 | Must not touch | The rule for the list of sites and the limits of 85, 90 and 95% in `DEFINITION.md`. |
 | Must stay true | The list is published before the first step, and no site is exchanged afterwards because of its result. |
-| Take care | Only this package and the second measurement in PKG-38 visit real sites. A person does it with a new profile, without any account, sends nothing, buys nothing, and presses nothing that could trouble a site. No page content and no picture is published, only "works" or "does not work" for each step. |
+| Take care | Only this package, question 10 of PKG-02 and the second measurement in PKG-38 visit real sites. A person does it with a new profile, without any account, sends nothing, buys nothing, and presses nothing that could trouble a site. No page content and no picture is published, only "works" or "does not work" for each step. |
 | Tests | **New:** none that run by themselves; the written steps are the test. **Hostile and failing:** a step that does not work by hand is not counted, and is listed. **Full run:** `npm test` in `own-firefox/` passes on the version that is measured. |
 | Also changes | **Documents:** `ASSESSMENT.md`, one new entry with date and versions. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | It is the first run of [measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored). Rests on nothing that is not built. It also needs Chrome with Claude in Chrome and a plan that includes it. What the result means is in the [definition](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored). This first run decides only the order of later work: below 85%, precise mode becomes the first work after version 1. Whether claim 2 may be made is decided in PKG-38, on the version that is compared. |
@@ -1074,6 +1081,7 @@ Done when:
 | Goal | The client can see pictures, charts and layout, while private fields and closed sites are covered. Afterwards the last tool of version 1 exists. |
 | Requirements | R-SHOT-01, R-SHOT-02, R-SHOT-03, R-SHOT-04, R-SHOT-05, R-SHOT-06, R-SHOT-07, R-SHOT-08 |
 | To build | The tool `screenshot`; measuring, taking, measuring again; covering; making the picture smaller; the switch in the settings with its explanation, Firefox's permission for all sites, the restart, and giving the permission back; the content of check 7 for a single element. |
+| Parts | Two pull requests are possible. **(a)** Measuring, taking and covering, with the permission given by the test: R-SHOT-03 to R-SHOT-08, checks 1, 5 and 6. **(b)** The switch and Firefox's permission: R-SHOT-01, R-SHOT-02, checks 2, 3 and 4. |
 | Not here | Recording films or many pictures, which version 1 does not have. Recognising secrets that are part of a picture, which we cannot do and say so. |
 | Needs first | PKG-02, PKG-21 |
 | Starts from | Reading with all rules for private data, and the results of the first trial on covering. |
@@ -1101,11 +1109,11 @@ Done when:
 | Goal | A person can see at one glance what is going on, change every rule, and understands the add-on before switching it on. Afterwards version 1 is complete on the add-on's side. |
 | Requirements | R-ASK-11, R-SET-03, R-SET-04, R-SET-08, R-SITE-10 |
 | Prepares | R-REL-08, R-SITE-11 |
-| To build | The panel as one page made of the sections that exist (connection, sessions, tabs) and new ones for the running step and opened sites; the look of the four states of the toolbar button; the page on which the user agrees to a new power; the settings with level, rules and versions; the page after installation; and the use of all windows with keyboard and screen reader. |
+| To build | The panel as one page made of the sections that exist (connection, sessions, refused questions, tabs) and new ones for the running step and opened sites; the look of the four states of the toolbar button; the page on which the user agrees to a new power; the settings with level, rules and versions; the page after installation; and the use of all windows with keyboard and screen reader. |
 | Not here | The question window's content (PKG-15), the switch for screenshots itself (PKG-28), the written guide (PKG-35). |
 | Needs first | PKG-25, PKG-27, PKG-28 |
 | Starts from | All parts of the core and their small sections. |
-| Owns | `own-firefox/addon/ui/panel/`, `own-firefox/addon/ui/settings/`, `own-firefox/addon/ui/first/`, except the sections owned by PKG-14, PKG-16, PKG-19 and PKG-28, and `own-firefox/tests/ui/` |
+| Owns | `own-firefox/addon/ui/panel/`, `own-firefox/addon/ui/settings/`, `own-firefox/addon/ui/first/`, except the sections owned by PKG-14, PKG-16, PKG-17, PKG-19 and PKG-28, and `own-firefox/tests/ui/` |
 | Must not touch | Anything in `addon/core/`. These pages show, ask, and send the messages that PKG-13, PKG-16, PKG-17, PKG-25 and PKG-28 have built; they decide nothing. If a message is missing, it is added there, in a pull request of its own. |
 | Must stay true | Stop is always visible in the panel and takes one press. |
 | Take care | Too many words are not read. The first page must say that the AI client sends what it receives to its own provider. A rule for a site must be easy to take back. |
@@ -1156,6 +1164,7 @@ Done when:
 | Goal | Proof that no tool is an exception. Afterwards the requirements that speak of "every tool" or "every result" are tested with all 17 and not only with those that existed when a part was built. |
 | Requirements | R-ERR-02, R-INST-07, R-LIM-01, R-MOD-06, R-MSG-07, R-MSG-09, R-PRIV-01, R-SES-05, R-SITE-01, R-STEP-07, R-TAB-01, R-TOOL-06, R-TOOL-08 |
 | To build | Tests that go through the list of tools by themselves, so that a new tool is included without anyone thinking of it: closed site, foreign tab and reference, marked secrets and marked page text in every place, one result for each call, the fields of each result, the answer when nothing changes, no event in the page after a refusal, no trace left in a page, no marked text in the output of helper and server, `unsupported_firefox` for each tool when a function it needs is hidden, and every limit below, at and above its value. |
+| Parts | Two pull requests are possible, each with checks 1 and 2 for its own requirements. **(a)** What gets in and out: R-INST-07, R-MSG-09, R-PRIV-01, R-SES-05, R-SITE-01, R-TAB-01. **(b)** Answers, traces and limits: R-ERR-02, R-LIM-01, R-MOD-06, R-MSG-07, R-STEP-07, R-TOOL-06, R-TOOL-08, check 3. |
 | Not here | Stop and broken connections (PKG-32). The attacks of the safety run (PKG-36). New behaviour of any kind. |
 | Needs first | PKG-25, PKG-27, PKG-28, PKG-30 |
 | Starts from | All 17 tools, each with its own tests. |
@@ -1187,15 +1196,15 @@ Done when:
 | Must not touch | The three outcomes and the table "What is tried again" in the specification. |
 | Must stay true | A step is counted by the test site, not by our own report. |
 | Take care | These faults depend on the moment. The test build therefore has places at which it waits for the test, so that each moment can be hit on purpose and not by luck. |
-| Tests | **New:** each kind of step by five moments by six events: stop, cancel, killed helper, killed server, killed client, stopped background script. **Hostile and failing:** two events at once; Firefox itself killed. **Full run:** `npm test` in `own-firefox/`; the whole set runs 20 times in a row without a different result. |
+| Tests | **New:** each kind of step by five moments by six events: stop, cancel, killed helper, killed server, killed client, stopped background script. **Hostile and failing:** a page that is busy when the step arrives, with stop, cancel or the end of the session half a second later; two events at once; Firefox itself killed. **Full run:** `npm test` in `own-firefox/`; the whole set runs 20 times in a row without a different result. |
 | Also changes | **Documents:** None. **Settings:** None. **Saved data:** None. **User guide:** None. |
 | Good to know | Rests on the owners of the parts to help with faults found here. The waiting places exist only in the test build; PKG-37 proves that the signed package does not have them. |
 
 Done when:
 
 1. In no case does the test site count a step twice. *Evidence:* the counts for the whole table.
-2. After stop, no new step starts, and the client is told within 1 second in each of 100 runs. *Evidence:* the slowest and the middle time.
-3. Each interrupted step ends in "refused" if the page saw nothing and in "unknown" if it may have. *Evidence:* the table printed by the test.
+2. After stop, no step is handed to a page. One that a busy page has just been given begins within 1 second or never, and the panel says "stopped" only then. The client is told within 1 second in each of 100 runs. *Evidence:* the slowest and the middle time, and the list of events of the busy page.
+3. Each interrupted step ends as [section 5 of the specification](SPEC.md#5-sessions-and-stop) says for it, and none ends in "refused" if the page saw an event of the step. *Evidence:* the table printed by the test.
 4. Twenty runs in a row give the same table. *Evidence:* the twenty results.
 5. What a session keeps after a stop of the background script is exactly what the table of the specification says. *Evidence:* one test for each line of the table.
 
@@ -1310,9 +1319,9 @@ Done when:
 | | |
 | - | - |
 | Goal | A version that people can install in a normal Firefox, that anyone can rebuild from the public source, and that carries only what was tested. After it, [claim 1](DEFINITION.md#claim-1-version-1-works) can be made. |
-| Requirements | R-ASK-12, R-DOC-03, R-ERR-03, R-REL-04, R-REL-08, R-REL-09, R-SET-07 |
+| Requirements | R-ASK-12, R-DOC-03, R-ERR-03, R-REL-04, R-REL-05, R-REL-08, R-REL-09, R-SET-07 |
 | To build | The public name in the one file that holds it; the package made from a published commit, the same on every computer; the check that nothing of the test build is in it; the text on data for Mozilla; release notes; the update of the local programs; the checksums and GitHub's signed statement of where it was built; two people for a release, or a waiting time of 24 hours in which package and difference are public; what Mozilla's reviewers need to test it without a paid account; the last checks by hand; and one more look at what other add-ons and Firefox itself offer by then. |
-| Parts | Two pull requests are possible. **(a)** The package that anyone can rebuild, with its checks: R-REL-04, checks 1 and 2. **(b)** Notes, texts, release and the checks by hand: R-ASK-12, R-DOC-03, R-ERR-03, R-REL-08, R-REL-09, R-SET-07, checks 3 to 7. Everything the add-on itself does with an update is built before, in PKG-13, PKG-16 and PKG-29. |
+| Parts | Two pull requests are possible. **(a)** The package that anyone can rebuild, with its checks: R-REL-04, R-REL-05, checks 1, 2 and 8. **(b)** Notes, texts, release and the checks by hand: R-ASK-12, R-DOC-03, R-ERR-03, R-REL-08, R-REL-09, R-SET-07, checks 3 to 7. Everything the add-on itself does with an update is built before, in PKG-13, PKG-16 and PKG-29. |
 | Not here | The comparison (PKG-38). Mozilla's own releases of its server, which this never touches. |
 | Needs first | PKG-33, PKG-36 |
 | Starts from | A passed safety run on the same commit. |
@@ -1329,10 +1338,11 @@ Done when:
 1. Two people build the same files from the published commit. *Evidence:* two lists of check sums.
 2. The signed package holds no test call, no waiting place and no file that is not in the list, and differs from the test build of the same commit in nothing else. *Evidence:* the check of the package, and the comparison of the two.
 3. All requirements of the specification have a passed test on this version. *Evidence:* one table with every ID, its test, the result, and whether it ran on the signed package or on the test build.
-4. The text on data names every kind of data that the results contain. *Evidence:* the comparison, line by line.
+4. Before anything is sent to Mozilla for signing, the kinds of data in the manifest and in the text are compared line by line with Mozilla's list of that day and with what the results can contain, also on pages such as a mailbox, a bank or a patient portal. No kind is left open. *Evidence:* the comparison, with its date, and Mozilla's answer where one was needed.
 5. A version with more power than the one before starts with the stricter behaviour until the user agrees. *Evidence:* the test result with a made-up new power.
 6. A person who has no paid account tests the add-on from the written steps, on Linux on ARM64. *Evidence:* their note.
 7. A person can check the download from the guide alone. *Evidence:* their note.
+8. The release holds every package that the local programs need, each in the version of the lock file, and says how many there are. *Evidence:* the list compared with the lock file, and `setup` with the network cut off.
 
 #### PKG-38 Comparison with Claude in Chrome
 
@@ -1363,5 +1373,5 @@ Done when:
 
 - **What comes after version 1.** The list and its order are in [DEFINITION.md](DEFINITION.md#what-comes-after-version-1). Each point gets a specification and packages of its own when version 1 is there.
 - **What we do not want.** The refusals and their reasons are in [DEFINITION.md](DEFINITION.md#what-we-say-no-to).
-- **Screenshots without access to all sites.** Firefox lets an add-on take a picture of the tab in front after the user has pressed its button ([ASSESSMENT.md, section 5](ASSESSMENT.md#5-what-this-means-for-the-design)). It would spare people the wide permission. But the client works in tabs in the background, and the user would have to press a button for every picture. So version 1 has the switch only. If users ask for the narrow way, it can be added without changing the rest.
+- **Screenshots without access to all sites.** Firefox lets an add-on take a picture of the tab in front after the user has pressed its button ([ASSESSMENT.md, section 5](ASSESSMENT.md#5-what-this-means-for-the-design)). It would spare people the wide permission. But the client works in tabs in the background, and the user would have to press the button again after each new page. So version 1 has the switch only. If users ask for the narrow way, it can be added without changing the rest.
 - **A translation of our own windows.** They are in English in version 1. The texts are kept in one place, so that it can come later.
