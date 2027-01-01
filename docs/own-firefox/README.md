@@ -8,10 +8,10 @@ These pages say what we want, what we found out, how it should be built, and how
 
 ## Where it stands
 
-| Part | Status on 2026-12-24 |
+| Part | Status on 2026-12-25 |
 | - | - |
 | Assessment of Claude in Chrome and of Firefox | Done, with 29 experiments in Firefox 162. A trial in a visible window and with Firefox 153 is still to come |
-| Definition, blueprint, specification, plan | Written and checked inside the project. AI models from outside the project have checked the facts, how often the user is asked, and the specification with this plan. What we accepted of it is worked in. No person outside has reviewed them yet. Open for comments |
+| Definition, blueprint, specification, plan | Written and checked inside the project. No person outside the project has reviewed them yet. Open for comments |
 | Add-on, helper, server | Not started |
 
 ## Reading order
@@ -33,4 +33,4 @@ One decision is still open and belongs to ApexAi's owner: the public name. It is
 
 ## Who we are
 
-This is a project of [ApexAi](https://apexaiofficial.com), in a fork of Mozilla's [firefox-mcp](https://github.com/mozilla/firefox-mcp). It has one maintainer today. It is independent. Neither Mozilla nor Anthropic made it, checked it or endorses it. Claude, Claude Code and Claude in Chrome belong to Anthropic, Firefox belongs to Mozilla. Our documents and our later code are under the same licence as the fork: [MIT](../../LICENSE-MIT) or [Apache 2.0](../../LICENSE-APACHE), as you prefer.
+This is a project of [ApexAi](https://apexaiofficial.com), in a fork of Mozilla's [firefox-mcp](https://github.com/mozilla/firefox-mcp). It has one maintainer today. It is independent. Mozilla, Anthropic and OpenAI did not make it, have not checked it and do not endorse it. Claude, Claude Code and Claude in Chrome belong to Anthropic, Firefox belongs to Mozilla. Our documents and our later code are under the same licence as the fork: [MIT](../../LICENSE-MIT) or [Apache 2.0](../../LICENSE-APACHE), as you prefer.
