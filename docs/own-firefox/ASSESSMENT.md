@@ -9,7 +9,7 @@ This page answers four questions with evidence:
 3. What does Mozilla's server in this repository already do?
 4. What will we do about each point?
 
-The project is independent. It is not a Mozilla or Anthropic product and is not endorsed by either. "Claude in Chrome" is Anthropic's browser extension. "Mozilla's server" is the MCP server in this repository, which this fork takes from [mozilla/firefox-mcp](https://github.com/mozilla/firefox-mcp).
+The project is independent. It is not a product of Mozilla, Anthropic or OpenAI, and none of them endorses it. "Claude in Chrome" is Anthropic's browser extension. "Mozilla's server" is the MCP server in this repository, which this fork takes from [mozilla/firefox-mcp](https://github.com/mozilla/firefox-mcp).
 
 ## 1. The short answer
 
@@ -292,7 +292,7 @@ Firefox stops an add-on's background script when it is idle (F2). We shortened t
 - How many real sites ignore input that is not from the user. [Measurement M-1](DEFINITION.md#measurement-m-1-how-often-our-input-is-ignored) in the definition says how it will be measured.
 - Whether Google Docs, which draws its own text, accepts inserted text.
 - Whether Mozilla will sign this add-on. Mozilla's policies allow native messaging and all-sites access under conditions (F5), but only a submission settles it. No submission has been made.
-- Whether Snap and Flatpak builds of Firefox can start the helper. Firefox's source has code for it, but in release 162.0.3 both of its switches are off (F11, `StaticPrefList.yaml`). We do not know whether the packages turn them on. The page of a similar add-on, FoxWright, says that such packages usually cannot start its helper ([section 7](#7-others-with-the-same-aim)).
+- Whether Snap and Flatpak builds of Firefox can start the helper. Firefox's source has code for it, but on the release branch, marked 162.0.3, both of its switches are off (F11, `StaticPrefList.yaml`). We do not know whether the packages turn them on. The page of a similar add-on, FoxWright, says that such packages usually cannot start its helper ([section 7](#7-others-with-the-same-aim)).
 - Behaviour on Windows and macOS.
 
 ## 7. Others with the same aim
